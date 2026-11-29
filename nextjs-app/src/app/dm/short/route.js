@@ -419,6 +419,20 @@ export function GET() {
       }
       // Keep the company footer close to the right-aligned signature and remove the redundant channel labels.
       cached = cached.replace(/<div class="channel">\s*<span>FAX<\/span>\s*<span>メール<\/span>\s*<span>電話<\/span>\s*<span>LINE<\/span>\s*<\/div>/g, '').replace('</head>', "<style id=\"dm-signature-spacing\">.sheet.dm-last-page .content{flex:0 0 auto;min-height:0}.sheet.dm-last-page .dm-letter-closing .dm-representative{text-align:right!important}.sheet.dm-last-page .footer{margin-top:2mm!important}</style>" + '</head>');
+      // Restore the original application paragraphs above the FAX/LINE options, with the approved limit below.
+      const applicationIntro = "<div class=\"dm-application-intro\"><p>お申し込みは簡単です。</p><p>同封のFAX返信用紙に必要事項をご記入のうえ、送信いただくだけでお申し込みいただけます。</p><p>また、メール・お電話・LINEからのお問い合わせも大歓迎です。ご質問やご相談だけでも、お気軽にご連絡ください。</p></div>";
+      const applicationLimit = "<p class=\"dm-application-limit\">なお、無料点検は対応できるスタッフや日程に限りがあるため、毎月先着3社様限定とさせていただいております。ご希望の場合は、お早めにお問い合わせください。</p>";
+      cached = cached.replace(/<main\b[^>]*\bid="dm-(hotel|elder|hospital|hoikuen)"[^>]*>[\s\S]*?<\/main>/g, (documentHtml, industry) => {
+        let updated = documentHtml;
+        if (updated.includes('<div class="dm-line-contact"><div class="dm-fax-option">')) {
+          updated = updated.replace('<div class="dm-line-contact"><div class="dm-fax-option">', applicationIntro + '<div class="dm-line-contact"><div class="dm-fax-option">').replace('<small>スマートフォンで読み取り</small>', '').replace('<p class="dm-contact-other">メール・お電話からのご質問やご相談も、お気軽にご連絡ください。</p>', '');
+          updated = updated.replace(/<p\b[^>]*>なお、無料点検は対応できるスタッフや日程に限りがあるため、毎月先着3(?:社|施設)様限定とさせていただいております。\s*(?:<\/p>\s*<p\b[^>]*>)?ご希望の場合は、お早めにお問い合わせください。<\/p>/, applicationLimit);
+        }
+        if (industry === 'hospital' || industry === 'elder') {
+          updated = updated.replace(/(<p\b[^>]*>普段は見ることのできないエアコンの内部。)<\/p>\s*<p\b[^>]*>(実際にどのような状態なのか、写真付きの無料点検レポートで確かめてみませんか？<\/p>)/, '$1$2');
+        }
+        return updated;
+      }).replace('</head>', "<style id=\"dm-application-fit\">.sheet.dm-last-page .dm-application-intro p{margin:0 0 1mm!important}.sheet.dm-last-page .dm-application-limit{margin:0 0 3mm!important}#dm-hotel .sheet.dm-last-page .offer{padding:2mm 5mm!important;margin:2mm auto!important}#dm-hotel .sheet.dm-last-page .offer .big{font-size:34pt!important}.sheet.dm-last-page .dm-line-qr,.sheet.dm-last-page .dm-fax-option{padding:1mm 2mm}.sheet.dm-last-page .offer{padding:1.5mm 5mm!important;margin:1mm auto!important}.sheet.dm-last-page .offer .big{font-size:32pt!important}.sheet.dm-last-page .offer .sub,.sheet.dm-last-page .offer .sub:first-child,.sheet.dm-last-page .offer .sub:last-child{font-size:13pt!important}.sheet.dm-last-page .content>h2.section{margin:2mm 0 1.5mm!important;padding-top:1.5mm!important;padding-bottom:1.5mm!important}.sheet.dm-last-page .content>h3.minor{margin:1.5mm 0 1mm!important}.sheet.dm-last-page .content>p{margin-bottom:1mm!important}.sheet.dm-last-page .dm-letter-closing{margin-top:2mm!important;padding-top:2mm!important}.sheet.dm-last-page .dm-letter-closing .dm-representative{margin-top:1mm!important}.sheet.dm-last-page .dm-fax-option p{margin:1mm 0!important}.sheet.dm-last-page .cta{padding:0!important;margin:1mm 0!important}</style>" + '</head>');
     }
     return new Response(cached, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
   } catch {
