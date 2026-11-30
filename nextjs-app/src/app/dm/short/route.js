@@ -462,11 +462,88 @@ export function GET() {
       // Match the established body emphasis for the first-page problem statement, including hotels.
       cached = cached.replace(/<p(\s[^>]*)?>\s*(?:<strong[^>]*>\s*)?(?:<span[^>]*>\s*)?それが、エアコンの内部(?:の汚れ)?です。\s*(?:<\/span>\s*)?(?:<\/strong>\s*)?<\/p>/g, (_, attrs = '') => '<p' + attrs + '><strong><span class="body-emphasis">それが、エアコンの内部の汚れです。</span></strong></p>');
       // Approved shared disassembly introduction and emphasis, including the hotel photo section.
-      const disassemblyLead = '<p><strong><span class="body-emphasis">エアコン内部の汚れを把握し、取り除くためには、分解洗浄が必要です。</span></strong></p><p>そのため、汚れに気づかないまま、何年も使い続けていることも珍しくありません。</p>';
+      const disassemblyLead = '<p><strong><span class="body-emphasis">しかし、エアコン内部の汚れを把握し、取り除くためには、分解洗浄が必要です。</span></strong></p><p>そのため、汚れに気づかないまま、何年も使い続けていることも珍しくありません。</p>';
       const priorDisassemblyLead = /<p(?:\s[^>]*)?>\s*(?:<strong[^>]*>\s*)?(?:<span[^>]*>\s*)?しかし、エアコン(?:の)?内部は、(?:そうした)?日々の清掃だけでは(?:なかなか)?手が届かない場所です。\s*(?:<\/span>\s*)?(?:<\/strong>\s*)?<\/p>/g;
       cached = cached.replace(priorDisassemblyLead, disassemblyLead);
       cached = cached.replace(/(<h2\b[^>]*>(?:実際に)?ホテルのエアコン内部で目にした汚れとは？<\/h2>\s*)(<p\b[^>]*>(?:実際に)?私たちが洗浄してきたホテルでも、エアコン内部に想像以上の汚れが蓄積しているケースを数多く目にしてきました。<\/p>)/g, '$1' + disassemblyLead + '$2');
 
+      // Add the dental edition without changing the original four layouts.
+      const dentalUi = function dentalViewer(){
+  function init(){
+    const source=document.getElementById('dm-hospital');
+    if(!source||document.getElementById('dm-dental'))return;
+    const norm=s=>(s||'').replace(/\s+/g,'').trim();
+    const find=(root,sel,txt)=>Array.from(root.querySelectorAll(sel)).find(e=>norm(e.textContent)===norm(txt));
+    const dental=source.cloneNode(true); dental.id='dm-dental'; dental.setAttribute('aria-label','歯科医院向けDM');
+    const sheets=Array.from(dental.querySelectorAll('.sheet'));
+    if(sheets.length!==7)return;
+    const page1=sheets[0];
+    const heading=find(page1,'h1,h2,div,p','患者様の健康と向き合う病院だからこそ、見えない場所の衛生管理まで。')||page1.querySelector('h1');
+    if(!heading)return;
+    heading.innerHTML='大切な患者様を迎える空間だからこそ、<br>見えない場所の衛生管理まで。';
+    const kicker=find(page1,'p,div,span','病院の衛生管理についてのご提案');
+    if(kicker)kicker.textContent='歯科医院の衛生管理についてのご提案';
+    const start=find(page1,'p','新型コロナ流行以降、病院では、衛生管理に一層気を配られていることと思います。');
+    const lead=Array.from(page1.querySelectorAll('p')).find(p=>norm(p.textContent).includes('エアコン内部の汚れを把握し、取り除くためには、分解洗浄が必要です。'));
+    if(!start||!lead||start.parentNode!==lead.parentNode)return;
+    const intro=document.createElement('template');
+    intro.innerHTML='<p>患者様が安心して治療を受けられるように、診療室や待合室の清掃、診療台の消毒や診療器具の滅菌など、さまざまなことに気を配られていることと思います。</p><p>しかし、院内をどれだけきれいにしていても、日常の清掃だけでは手が届かない場所があります。</p><p><strong><span class="body-emphasis">それが、エアコンの内部の汚れです。</span></strong></p><p>フィルターや吹き出し口をきれいにしていても、その奥にある汚れまではなかなか確認できません。</p><p>一見きれいに見えるエアコンでも、内部の衛生状態は外側からでは分からないものです。</p>';
+    start.before(intro.content);
+    let node=start;while(node&&node!==lead){const next=node.nextSibling;node.remove();node=next;}
+    const health=find(dental,'h2,h3','エアコン内部のカビや汚れが、健康に及ぼす影響とは？');
+    const experience=find(dental,'h2,h3','病院のエアコン洗浄で、大切なのは洗う技術だけではありません。');
+    if(!health||!experience)return;
+    const healthSheet=health.closest('.sheet'),content=experience.parentElement;
+    if(!healthSheet||!content)return;
+    const air=document.createElement('template');
+    air.innerHTML='<h2 class="'+health.className+'">歯科医院特有の空気環境</h2><p>歯科医院では、歯の切削による微細な粉じんや、診療時に発生する唾液・血液を含むエアロゾルなど、一般的な店舗やオフィスとは異なる空気環境にあります。</p><p>そのため、口腔外バキュームの活用や定期的な換気など、空気環境にも気を配られていることと思います。</p><p><strong><span class="body-emphasis">日本歯科医学会連合の感染予防に関する資料では、ウイルスを含むエアロゾルがエアコンの気流によって拡散されることで、通常の飛沫では届かない距離にいる人にも感染が及ぶ可能性が指摘されています。</span></strong></p><p>空気環境に細やかな配慮が求められる歯科医院だからこそ、エアコンの衛生状態にも目を向ける必要があるのではないでしょうか。</p>';
+    health.before(air.content);
+    const newSheet=healthSheet.cloneNode(false);
+    const newContent=content.cloneNode(false);
+    newSheet.appendChild(newContent);
+    const oldFooter=healthSheet.querySelector('footer');
+    if(oldFooter)newSheet.appendChild(oldFooter.cloneNode(true));
+    let moving=experience;while(moving){const next=moving.nextSibling;newContent.appendChild(moving);moving=next;}
+    const scheduling=Array.from(sheets[3].querySelectorAll('p')).filter(p=>/^(患者様の療養や診療業務に配慮し|多数のエアコンを一度に洗浄することが難しい場合には)/.test(p.textContent.trim()));
+    scheduling.forEach(p=>newContent.appendChild(p));
+    healthSheet.after(newSheet);
+    const pairs=[
+      ['病院のエアコン洗浄で、大切なのは洗う技術だけではありません。','歯科医院のエアコン洗浄で、大切なのは洗う技術だけではありません。'],
+      ['複数のエアコンを一度に洗浄するには、一般的な洗浄とは異なる技術と施工体制が必要です。','診療室や待合室など、設置場所や機種に合わせた技術と施工体制が必要です。'],
+      ['多くの台数を短期間で洗浄するには、人員確保と工程管理も欠かせません。','診療への影響を抑えるための工程管理も欠かせません。'],
+      ['患者様の療養や診療業務に配慮し、休日や業務時間外の洗浄も可能です。','診療への影響をできるだけ抑えるため、休診日や診療時間外の洗浄にも対応しています。'],
+      ['多数のエアコンを一度に洗浄することが難しい場合には、時期を分けた段階的な施工にも対応しております.','複数のエアコンを一度に洗浄することが難しい場合には、時期を分けた施工にも対応しております。'],
+      ['そして、病院で特に注意したいのが、患者様によって病状や身体の状態が異なる点です。','そして、歯科医院にも、健康状態や身体の状態が異なる患者様が来院されます。'],
+      ['呼吸器疾患や持病のある方、治療などによって免疫機能が低下している方もいらっしゃいます。','呼吸器疾患や持病のある方、免疫機能が低下している方もいらっしゃいます。'],
+      ['しかし、病院は患者様が診察や治療を受ける大切な場所だからこそ、エアコン内部の衛生状態にも気を配る必要があるのではないでしょうか。','患者様が安心して治療を受けられる空間づくりの一環として、エアコン内部の衛生状態にも気を配りたいものです。'],
+      ['初めての業者に院内の多くのエアコンを任せるのは、不安もあると思います。','初めての業者に院内のエアコンを任せるのは、不安もあると思います。'],
+      ['病院の維持管理の負担を減らし、患者様や職員の皆様にも気持ちよく過ごしていただくこと。','医院の維持管理の負担を減らし、患者様やスタッフの皆様にも気持ちよく過ごしていただくこと。'],
+      ['病院にも、そこで過ごす皆様にも喜んでいただける。そんなエアコン洗浄の計画を、病院の皆様と一緒に考えていきたいと思っています。','歯科医院にも、そこで過ごす皆様にも喜んでいただける。そんなエアコン洗浄の計画を、医院の皆様と一緒に考えていきたいと思っています。'],
+      ['病院様','歯科医院様'],['職員の皆様','スタッフの皆様']
+    ];
+    const walk=document.createTreeWalker(dental,NodeFilter.SHOW_TEXT);let t;
+    while(t=walk.nextNode()){for(const [from,to] of pairs)t.nodeValue=t.nodeValue.split(from).join(to);}
+    const allSheets=Array.from(dental.querySelectorAll('.sheet'));
+    allSheets.forEach((s,i)=>{const number=Array.from(s.querySelectorAll('footer span')).find(e=>/^\d{2}\s*\/\s*\d{2}$/.test(e.textContent.trim()));if(number)number.textContent=String(i+1).padStart(2,'0')+' / '+String(allSheets.length).padStart(2,'0');});
+    const hospitalButton=Array.from(document.querySelectorAll('button')).find(b=>norm(b.textContent)==='中小規模病院');
+    if(!hospitalButton)return;
+    const btn=hospitalButton.cloneNode(false);
+    for(const attr of Array.from(btn.attributes)){if(attr.name!=='class'&&attr.name!=='style')btn.removeAttribute(attr.name);}
+    btn.type='button';btn.id='dm-dental-button';btn.textContent='歯科医院';btn.setAttribute('aria-pressed','false');
+    btn.classList.remove('active','is-active','selected','is-selected');
+    source.after(dental);hospitalButton.after(btn);
+    const root=document.documentElement;
+    const count=()=>Array.from(document.querySelectorAll('body *')).find(e=>e.children.length===0&&/^全\s*\d+\s*ページ$/.test(e.textContent.trim()));
+    const selectDental=()=>{root.classList.add('dm-dental-active');btn.setAttribute('aria-pressed','true');const c=count();if(c)c.textContent='全'+allSheets.length+'ページ';document.title='空間衛生社 DM｜歯科医院';};
+    const clearDental=()=>{if(!root.classList.contains('dm-dental-active'))return;root.classList.remove('dm-dental-active');btn.setAttribute('aria-pressed','false');const c=count();if(c)c.textContent='全7ページ';};
+    btn.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();if(location.hash!=='#dental')history.replaceState(null,'','#dental');selectDental();window.scrollTo(0,0);});
+    document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==btn&&['保育園','老人ホーム','ホテル','中小規模病院'].includes(norm(b.textContent))){clearDental();if(location.hash==='#dental')history.replaceState(null,'','#'+({'保育園':'hoikuen','老人ホーム':'elder','ホテル':'hotel','中小規模病院':'hospital'}[norm(b.textContent)]));}},true);
+    window.addEventListener('hashchange',()=>{if(location.hash==='#dental')selectDental();else clearDental();});
+    if(location.hash==='#dental')selectDental();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+};
+      cached = cached.replace('</head>', '<style id="dm-dental-viewer">#dm-dental{display:none!important}html.dm-dental-active .dm-document:not(#dm-dental),html.dm-dental-active main[id^="dm-"]:not(#dm-dental){display:none!important}html.dm-dental-active #dm-dental{display:block!important}html.dm-dental-active #dm-dental-button{background:var(--navy,#163552)!important;color:#fff!important}#dm-dental .sheet{break-inside:avoid}</style></head>').replace('</body>', '<script>('+dentalUi.toString()+')();</script></body>');
     }
     return new Response(cached, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
   } catch {
