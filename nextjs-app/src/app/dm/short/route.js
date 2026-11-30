@@ -480,7 +480,7 @@ export function GET() {
     const page1=sheets[0];
     const heading=find(page1,'h1,h2,div,p','患者様の健康と向き合う病院だからこそ、見えない場所の衛生管理まで。')||page1.querySelector('h1');
     if(!heading)return;
-    heading.innerHTML='大切な患者様を迎える空間だからこそ、<br>見えない場所の衛生管理まで。';
+    heading.innerHTML='大切な患者様を迎える<br>空間だからこそ、<br>見えない場所の衛生管理まで。';
     const kicker=find(page1,'p,div,span','病院の衛生管理についてのご提案');
     if(kicker)kicker.textContent='歯科医院の衛生管理についてのご提案';
     const start=find(page1,'p','新型コロナ流行以降、病院では、衛生管理に一層気を配られていることと思います。');
