@@ -469,6 +469,7 @@ export function GET() {
 
       cached = cached.replaceAll("<p>見た目はきれいなエアコンでも、内部にはホコリや黒いカビ状の汚れがたまっていることがあります。</p>", "<p>フィルターや吹き出し口をきれいにしていても、その奥にある汚れまではなかなか確認できません。</p><p>一見きれいに見えるエアコンでも、内部の衛生状態は外側からでは分からないものです。</p>");
       cached = cached.replace(/(?:実際に、?)?私たちが洗浄してきた(?:施設|ホテル)でも、エアコン内部に想像以上の汚れが蓄積しているケースを数多く目にしてきました。/g, "実際に、私たちが洗浄してきた施設でも、エアコン内部に想像以上の汚れが蓄積しているケースを数多く目にしてきました。");
+      cached = cached.replace(/<main\b[^>]*\bid="dm-(hotel|elder|hospital|hoikuen)"[^>]*>[\s\S]*?<\/main>/g, (html, industry) => html.replace("実際に、私たちが洗浄してきた施設でも、エアコン内部に想像以上の汚れが蓄積しているケースを数多く目にしてきました。", "実際に、私たちが洗浄してきた施設でも、エアコン内部に想像以上の汚れが蓄積しているケースを数多く目にしてきました。".replace('施設でも', ({hotel:'ホテル',elder:'老人ホーム',hospital:'病院',hoikuen:'保育園'})[industry]+'でも')));
       // Add the dental edition without changing the original four layouts.
       const dentalUi = function dentalViewer(){
   function init(){
@@ -518,6 +519,7 @@ export function GET() {
     scheduling.forEach(p=>newContent.appendChild(p));
     healthSheet.after(newSheet);
     const pairs=[
+      ['私たちが洗浄してきた病院でも','私たちが洗浄してきた歯科医院でも'],
       ['病院のエアコン洗浄で、大切なのは洗う技術だけではありません。','歯科医院のエアコン洗浄で、大切なのは洗う技術だけではありません。'],
       ['複数のエアコンを一度に洗浄するには、一般的な洗浄とは異なる技術と施工体制が必要です。','診療室や待合室など、設置場所や機種に合わせた技術と施工体制が必要です。'],
       ['多くの台数を短期間で洗浄するには、人員確保と工程管理も欠かせません。','診療への影響を抑えるための工程管理も欠かせません。'],
