@@ -613,6 +613,53 @@ export function GET() {
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 };
       cached = cached.replace('</head>', "<style id=\"dm-fit-contact-blank-line\">.sheet.dm-last-page.dm-contact-blank-line .dm-application-intro{padding-bottom:var(--dm-contact-blank-height,6mm)!important}</style></head>").replace('</body>', '<script>('+contactGapUi.toString()+')();</script></body>');
+      // Fit the hotel photo page only, preserving image proportions and existing copy.
+      const hotelPhotoFitUi = function fitHotelPhotoPage(){
+  function fit(){
+    const hotel=document.getElementById('dm-hotel');
+    if(!hotel)return;
+    const page=Array.from(hotel.querySelectorAll('.sheet')).find(s=>s.querySelectorAll('.item figure img').length>=3);
+    if(!page)return;
+    page.classList.add('dm-hotel-photo-fit');
+    if(!page.getClientRects().length)return;
+    const content=page.querySelector('.content'),footer=page.querySelector('.footer');
+    if(!content||!footer)return;
+    const pageBox=page.getBoundingClientRect();
+    if(!pageBox.width)return;
+    const style=getComputedStyle(page);
+    const ratio=pageBox.width/page.offsetWidth;
+    const bottomPadding=(parseFloat(style.paddingBottom)||0)*ratio;
+    const safety=3*96/25.4*ratio;
+    const expectedBottom=pageBox.top+Math.min(pageBox.height,pageBox.width*297/210)-bottomPadding;
+    function fits(){
+      const boxes=Array.from(content.children).filter(el=>el.getClientRects().length).map(el=>el.getBoundingClientRect());
+      if(!boxes.length)return true;
+      const bottom=Math.max(...boxes.map(b=>b.bottom));
+      const foot=footer.getBoundingClientRect();
+      return bottom+safety<=foot.top+1&&foot.bottom<=expectedBottom+1;
+    }
+    for(const height of [42,39,36,33,30,27,24]){
+      page.style.setProperty('--dm-hotel-photo-height',height+'mm');
+      if(fits())break;
+    }
+  }
+  let pending=false;
+  function queue(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;fit();});}
+  function init(){
+    queue();
+    if(document.fonts)document.fonts.ready.then(queue);
+    window.addEventListener('load',queue,{once:true});
+    window.addEventListener('resize',queue);
+    window.addEventListener('beforeprint',fit);
+    window.addEventListener('afterprint',queue);
+    const print=window.matchMedia('print');
+    if(print.addEventListener)print.addEventListener('change',e=>{if(e.matches)fit();else queue();});
+    document.addEventListener('click',e=>{const button=e.target.closest('button');if(button&&button.textContent.trim()==='ホテル')queue();});
+    window.addEventListener('hashchange',queue);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+};
+      cached = cached.replace('</head>', "<style id=\"dm-hotel-photo-fit\">#dm-hotel .photo-explanation-sheet .item,#dm-hotel .dm-hotel-photo-fit .item{min-width:0;min-height:0;margin-top:0!important;margin-bottom:2.5mm!important;padding-top:0!important;padding-bottom:0!important;gap:3mm!important;align-items:center}#dm-hotel .photo-explanation-sheet .item figure,#dm-hotel .dm-hotel-photo-fit .item figure{min-width:0;min-height:0;margin:0!important;display:flex;align-items:center;justify-content:center}#dm-hotel .photo-explanation-sheet .item figure img,#dm-hotel .dm-hotel-photo-fit .item figure img{display:block;width:auto!important;height:auto!important;max-width:100%!important;max-height:var(--dm-hotel-photo-height,36mm)!important;min-height:0!important;object-fit:contain!important;margin:auto}#dm-hotel .photo-explanation-sheet .content>p,#dm-hotel .dm-hotel-photo-fit .content>p{margin-bottom:2mm!important}#dm-hotel .photo-explanation-sheet .content>p[style*=\"padding-top\"],#dm-hotel .dm-hotel-photo-fit .content>p[style*=\"padding-top\"]{padding-top:2mm!important}#dm-hotel .photo-explanation-sheet .item p,#dm-hotel .dm-hotel-photo-fit .item p{margin-bottom:0!important}#dm-hotel .photo-explanation-sheet .item h3,#dm-hotel .dm-hotel-photo-fit .item h3{margin-top:0!important;margin-bottom:1mm!important}</style></head>").replace('</body>', '<script>('+hotelPhotoFitUi.toString()+')();</script></body>');
     }
     return new Response(cached, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
   } catch {
