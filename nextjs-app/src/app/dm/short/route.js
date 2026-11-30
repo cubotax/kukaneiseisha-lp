@@ -448,6 +448,8 @@ export function GET() {
         cached = cached.replace(allApplicationHeadings, heading => '<div class="dm-application-gap" aria-hidden="true" style="display:block!important;height:7mm!important;min-height:7mm!important;flex:none!important"></div>' + heading);
       }
       cached = cached.replace('</head>', '<style id="dm-all-industry-spacing">.sheet .dm-application-gap+h2.section{margin-top:0!important}.sheet.dm-last-page .content>h2.section.dm-application-heading{margin-top:0!important}.sheet.dm-last-page .dm-letter-closing{margin-top:9mm!important}</style></head>');
+      // Normalize the approved health-section introduction across all industries.
+      cached = cached.replace(/ここで注目したいの[はが]、室内のカビと健康(?:との|の)関係です。/g, "ここで注目したいのが、室内のカビと健康との関係です。");
     }
     return new Response(cached, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
   } catch {
