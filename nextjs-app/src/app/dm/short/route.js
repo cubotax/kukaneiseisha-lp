@@ -450,6 +450,9 @@ export function GET() {
       cached = cached.replace('</head>', '<style id="dm-all-industry-spacing">.sheet .dm-application-gap+h2.section{margin-top:0!important}.sheet.dm-last-page .content>h2.section.dm-application-heading{margin-top:0!important}.sheet.dm-last-page .dm-letter-closing{margin-top:9mm!important}</style></head>');
       // Normalize the approved health-section introduction across all industries.
       cached = cached.replace(/ここで注目したいの[はが]、室内のカビと健康(?:との|の)関係です。/g, "ここで注目したいのが、室内のカビと健康との関係です。");
+      // Apply approved attributed health wording after all existing pagination operations.
+      const approvedHealthCopy = [["米国疾病対策センター（CDC）によると、免疫機能が低下した方は、特定のカビによって感染症を起こす場合があります。","米国疾病対策センター（CDC）によると、免疫機能が低下した方は、特定のカビによって肺などに感染症を起こし、重症化することもあるとされています。"],["製品評価技術基盤機構（NITE）も、エアコン内部のカビが室内空気の汚染源となる可能性を指摘しています。","製品評価技術基盤機構（NITE）も、エアコン内部に繁殖したカビが、運転時に室内空気の汚染源になり得ると指摘しています。"],["米国の疾病対策センター（CDC）によると、免疫機能が低下している方は、特定のカビによって肺などに感染症を引き起こす場合があり、重症化することもあります。","米国疾病対策センター（CDC）によると、免疫機能が低下した方は、特定のカビによって肺などに感染症を起こし、重症化することもあるとされています。"],["また、日本の製品評価技術基盤機構（NITE）も、エアコン内部に繁殖したカビが、稼働時に室内空気の汚染源となる可能性を指摘しています。","製品評価技術基盤機構（NITE）も、エアコン内部に繁殖したカビが、運転時に室内空気の汚染源になり得ると指摘しています。"],["呼吸器に疾患を抱える方はもちろん、治療などによって免疫機能が低下している方もいらっしゃいます。","呼吸器疾患や持病のある方、治療などによって免疫機能が低下している方もいらっしゃいます。"],["呼吸器に疾患を抱える方や、持病のある方、治療などによって免疫機能が低下している方もいらっしゃいます。","呼吸器疾患や持病のある方、治療などによって免疫機能が低下している方もいらっしゃいます。"],["呼吸器疾患や持病のある方、治療などで免疫機能が低下した方もいます。","呼吸器疾患や持病のある方、治療などによって免疫機能が低下している方もいらっしゃいます。"],["米国疾病対策センター（CDC）によると、免疫機能が低下した方は、特定のカビによって肺などに感染症を起こし、重症化する場合があります。","米国疾病対策センター（CDC）によると、免疫機能が低下した方は、特定のカビによって肺などに感染症を起こし、重症化することもあるとされています。"],["製品評価技術基盤機構（NITE）も、エアコン内部のカビが稼働時に室内空気の汚染源となる可能性を指摘しています。","製品評価技術基盤機構（NITE）も、エアコン内部に繁殖したカビが、運転時に室内空気の汚染源になり得ると指摘しています。"]];
+      for (const [oldCopy, newCopy] of approvedHealthCopy) cached = cached.replaceAll(oldCopy, newCopy);
     }
     return new Response(cached, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
   } catch {
