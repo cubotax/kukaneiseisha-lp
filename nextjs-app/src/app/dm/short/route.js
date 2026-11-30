@@ -659,7 +659,7 @@ export function GET() {
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 };
-      cached = cached.replace('</head>', "<style id=\"dm-hotel-photo-fit\">#dm-hotel .photo-explanation-sheet .item figure img,#dm-hotel .dm-hotel-photo-fit .item figure img{height:auto!important;max-width:100%!important;max-height:var(--dm-hotel-photo-height,36mm)!important;object-fit:contain!important}</style></head>").replace('</body>', '<script>('+hotelPhotoFitUi.toString()+')();</script></body>');
+      cached = cached.replace('</head>', "<style id=\"dm-hotel-photo-fit\">#dm-hotel .photo-explanation-sheet .item figure,#dm-hotel .dm-hotel-photo-fit .item figure{box-sizing:border-box!important;width:60mm!important;max-width:100%!important;height:var(--dm-hotel-photo-height,36mm)!important;min-height:0!important;justify-self:center;align-self:center}#dm-hotel .photo-explanation-sheet .item figure img,#dm-hotel .dm-hotel-photo-fit .item figure img{display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-height:0!important;object-fit:contain!important;object-position:center!important}</style></head>").replace('</body>', '<script>('+hotelPhotoFitUi.toString()+')();</script></body>');
     }
     return new Response(cached, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
   } catch {
