@@ -459,6 +459,12 @@ export function GET() {
       // Final approved WHO, symptom and NITE phrasing shared by all four industries.
       const finalHealthCopy = [["世界保健機関（WHO）は、湿気やカビのある室内環境と、呼吸器症状やアレルギー、喘息の悪化との関連を報告しています。","世界保健機関（WHO）では、湿気やカビのある室内環境と、呼吸器症状・アレルギー・喘息の悪化との関連が報告されています。"],["具体的な症状として挙げられるのが、せきや鼻づまり、喉の不快感、喘息の悪化などです。","具体的な症状としては、せきや鼻づまり、喉の不快感、喘息の悪化などが挙げられています。"],["製品評価技術基盤機構（NITE）も、エアコン内部に繁殖したカビが、運転時に室内空気の汚染源になり得ると指摘しています。","さらに、製品評価技術基盤機構（NITE）も、エアコン内部に繁殖したカビが、運転時に室内空気の汚染源になり得ると指摘しています。"],["世界保健機関（WHO）は、湿気やカビのある室内環境と、呼吸器症状やアレルギー、喘息の悪化などとの関連を報告しています。","世界保健機関（WHO）では、湿気やカビのある室内環境と、呼吸器症状・アレルギー・喘息の悪化との関連が報告されています。"],["世界保健機関（WHO）は、湿気やカビのある室内環境と、呼吸器症状・アレルギー・喘息の悪化との関連を報告しています。","世界保健機関（WHO）では、湿気やカビのある室内環境と、呼吸器症状・アレルギー・喘息の悪化との関連が報告されています。"]];
       for (const [oldCopy, newCopy] of finalHealthCopy) cached = cached.replaceAll(oldCopy, newCopy);
+      // Approved shared disassembly introduction and emphasis, including the hotel photo section.
+      const disassemblyLead = '<p><strong><span class="body-emphasis">エアコン内部の汚れを把握し、取り除くためには、分解洗浄が必要です。</span></strong></p><p>そのため、汚れに気づかないまま、何年も使い続けていることも珍しくありません。</p>';
+      const priorDisassemblyLead = /<p(?:\s[^>]*)?>\s*(?:<strong[^>]*>\s*)?(?:<span[^>]*>\s*)?しかし、エアコン(?:の)?内部は、(?:そうした)?日々の清掃だけでは(?:なかなか)?手が届かない場所です。\s*(?:<\/span>\s*)?(?:<\/strong>\s*)?<\/p>/g;
+      cached = cached.replace(priorDisassemblyLead, disassemblyLead);
+      cached = cached.replace(/(<h2\b[^>]*>(?:実際に)?ホテルのエアコン内部で目にした汚れとは？<\/h2>\s*)(<p\b[^>]*>(?:実際に)?私たちが洗浄してきたホテルでも、エアコン内部に想像以上の汚れが蓄積しているケースを数多く目にしてきました。<\/p>)/g, '$1' + disassemblyLead + '$2');
+
     }
     return new Response(cached, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
   } catch {
