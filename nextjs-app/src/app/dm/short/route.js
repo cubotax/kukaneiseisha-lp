@@ -467,6 +467,7 @@ export function GET() {
       cached = cached.replace(priorDisassemblyLead, disassemblyLead);
       cached = cached.replace(/(<h2\b[^>]*>(?:実際に)?ホテルのエアコン内部で目にした汚れとは？<\/h2>\s*)(<p\b[^>]*>(?:実際に)?私たちが洗浄してきたホテルでも、エアコン内部に想像以上の汚れが蓄積しているケースを数多く目にしてきました。<\/p>)/g, '$1<p>ホテルの清掃スタッフの皆様は、日々、お客様が快適に過ごせるよう、丁寧な客室清掃や衛生管理に取り組まれていることと思います。</p>' + disassemblyLead + '$2');
 
+      cached = cached.replaceAll("<p>見た目はきれいなエアコンでも、内部にはホコリや黒いカビ状の汚れがたまっていることがあります。</p>", "<p>フィルターや吹き出し口をきれいにしていても、その奥にある汚れまではなかなか確認できません。</p><p>一見きれいに見えるエアコンでも、内部の衛生状態は外側からでは分からないものです。</p>");
       // Add the dental edition without changing the original four layouts.
       const dentalUi = function dentalViewer(){
   function init(){
@@ -541,6 +542,16 @@ export function GET() {
     btn.classList.remove('active','is-active','selected','is-selected');
     source.after(dental);hospitalButton.after(btn);
     const root=document.documentElement;
+    const existingButtons=Array.from(document.querySelectorAll('button')).filter(b=>b!==btn&&['保育園','老人ホーム','ホテル','中小規模病院'].includes(norm(b.textContent)));
+    const buttonStyles=existingButtons.map(b=>{const s=getComputedStyle(b);return {bg:s.backgroundColor,fg:s.color,border:s.borderColor,shadow:s.boxShadow};});
+    const signature=s=>JSON.stringify(s);
+    const groups=new Map();
+    for(const s of buttonStyles){const k=signature(s);groups.set(k,(groups.get(k)||0)+1);}
+    const inactive=buttonStyles.slice().sort((a,b)=>groups.get(signature(b))-groups.get(signature(a)))[0]||{bg:'#fff',fg:'#20394b',border:'#cbd5df',shadow:'none'};
+    const active=buttonStyles.find(s=>signature(s)!==signature(inactive))||{bg:'#20394b',fg:'#fff',border:'#20394b',shadow:'none'};
+    for(const b of existingButtons)b.classList.add('dm-existing-industry-button');
+    for(const [key,s] of [['inactive',inactive],['active',active]]){for(const [k,v] of Object.entries(s))root.style.setProperty('--dm-tab-'+key+'-'+k,v);}
+
     const count=()=>Array.from(document.querySelectorAll('body *')).find(e=>e.children.length===0&&/^全\s*\d+\s*ページ$/.test(e.textContent.trim()));
     const selectDental=()=>{root.classList.add('dm-dental-active');btn.setAttribute('aria-pressed','true');const c=count();if(c)c.textContent='全'+allSheets.length+'ページ';document.title='空間衛生社 DM｜歯科医院';};
     const clearDental=()=>{if(!root.classList.contains('dm-dental-active'))return;root.classList.remove('dm-dental-active');btn.setAttribute('aria-pressed','false');const c=count();if(c)c.textContent='全7ページ';};
@@ -551,7 +562,7 @@ export function GET() {
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 };
-      cached = cached.replace('</head>', '<style id="dm-dental-viewer">#dm-dental{display:none!important}html.dm-dental-active .dm-document:not(#dm-dental),html.dm-dental-active main[id^="dm-"]:not(#dm-dental){display:none!important}html.dm-dental-active #dm-dental{display:block!important}html.dm-dental-active #dm-dental-button{background:var(--navy,#163552)!important;color:#fff!important}#dm-dental .sheet{break-inside:avoid}</style></head>').replace('</body>', '<script>('+dentalUi.toString()+')();</script></body>');
+      cached = cached.replace('</head>', '<style id="dm-dental-viewer">#dm-dental{display:none!important}html.dm-dental-active .dm-document:not(#dm-dental),html.dm-dental-active main[id^="dm-"]:not(#dm-dental){display:none!important}html.dm-dental-active #dm-dental{display:block!important}#dm-dental-button,html.dm-dental-active .dm-existing-industry-button{background:var(--dm-tab-inactive-bg,#fff)!important;color:var(--dm-tab-inactive-fg,#20394b)!important;border-color:var(--dm-tab-inactive-border,#cbd5df)!important;box-shadow:var(--dm-tab-inactive-shadow,none)!important}html.dm-dental-active #dm-dental-button{background:var(--dm-tab-active-bg,#20394b)!important;color:var(--dm-tab-active-fg,#fff)!important;border-color:var(--dm-tab-active-border,#20394b)!important;box-shadow:var(--dm-tab-active-shadow,none)!important}#dm-dental .sheet{break-inside:avoid}</style></head>').replace('</body>', '<script>('+dentalUi.toString()+')();</script></body>');
     }
     return new Response(cached, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
   } catch {
