@@ -459,10 +459,6 @@ export function GET() {
       // Final approved WHO, symptom and NITE phrasing shared by all four industries.
       const finalHealthCopy = [["世界保健機関（WHO）は、湿気やカビのある室内環境と、呼吸器症状やアレルギー、喘息の悪化との関連を報告しています。","世界保健機関（WHO）では、湿気やカビのある室内環境と、呼吸器症状・アレルギー・喘息の悪化との関連が報告されています。"],["具体的な症状として挙げられるのが、せきや鼻づまり、喉の不快感、喘息の悪化などです。","具体的な症状としては、せきや鼻づまり、喉の不快感、喘息の悪化などが挙げられています。"],["製品評価技術基盤機構（NITE）も、エアコン内部に繁殖したカビが、運転時に室内空気の汚染源になり得ると指摘しています。","さらに、製品評価技術基盤機構（NITE）も、エアコン内部に繁殖したカビが、運転時に室内空気の汚染源になり得ると指摘しています。"],["世界保健機関（WHO）は、湿気やカビのある室内環境と、呼吸器症状やアレルギー、喘息の悪化などとの関連を報告しています。","世界保健機関（WHO）では、湿気やカビのある室内環境と、呼吸器症状・アレルギー・喘息の悪化との関連が報告されています。"],["世界保健機関（WHO）は、湿気やカビのある室内環境と、呼吸器症状・アレルギー・喘息の悪化との関連を報告しています。","世界保健機関（WHO）では、湿気やカビのある室内環境と、呼吸器症状・アレルギー・喘息の悪化との関連が報告されています。"]];
       for (const [oldCopy, newCopy] of finalHealthCopy) cached = cached.replaceAll(oldCopy, newCopy);
-      // Underline the trial-to-main-installation discount sentence without changing copy or layout.
-      cached = cached.replace(/お試し(?:利用後も|洗浄をご利用いただいた場合も)、(?:その後の)?本施工には初回10[％%]OFF(?:キャンペーン)?を適用できます。/g, sentence => '<span class="dm-trial-discount-underline" style="text-decoration:underline;text-underline-offset:0.15em">' + sentence + '</span>');
-      // Underline the entire trial-plan introduction, without changing its wording.
-      cached = cached.replaceAll("そこで、本施工前に品質を確かめられる「お試し1台洗浄の特別プラン」をご用意しています。", '<span class="dm-trial-intro-underline" style="text-decoration:underline;text-underline-offset:0.15em">' + "そこで、本施工前に品質を確かめられる「お試し1台洗浄の特別プラン」をご用意しています。" + '</span>');
     }
     return new Response(cached, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
   } catch {
