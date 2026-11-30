@@ -420,7 +420,7 @@ export function GET() {
       // Keep the company footer close to the right-aligned signature and remove the redundant channel labels.
       cached = cached.replace(/<div class="channel">\s*<span>FAX<\/span>\s*<span>メール<\/span>\s*<span>電話<\/span>\s*<span>LINE<\/span>\s*<\/div>/g, '').replace('</head>', "<style id=\"dm-signature-spacing\">.sheet.dm-last-page .content{flex:0 0 auto;min-height:0}.sheet.dm-last-page .dm-letter-closing .dm-representative{text-align:right!important}.sheet.dm-last-page .footer{margin-top:2mm!important}</style>" + '</head>');
       // Restore the original application paragraphs above the FAX/LINE options, with the approved limit below.
-      const applicationIntro = "<div class=\"dm-application-intro\"><p>お申し込みは簡単です。同封のFAX返信用紙に必要事項をご記入のうえ、送信いただくだけでお申し込みいただけます。</p><p>また、メール・お電話・LINEからのお問い合わせも大歓迎です。ご質問やご相談だけでも、お気軽にご連絡ください。</p></div>";
+      const applicationIntro = "<div class=\"dm-application-intro\"><p>お申し込みは簡単です。同封のFAX返信用紙に必要事項をご記入のうえ、送信いただくだけでお申し込みいただけます。</p><p>また、お電話・LINE・メール・ホームページのお問い合わせフォームからのご連絡も大歓迎です。ご質問やご相談だけでも、お気軽にお問い合わせください。</p></div>";
       const applicationLimit = "<p class=\"dm-application-limit\">なお、無料点検は対応できるスタッフや日程に限りがあるため、毎月先着3社様限定とさせていただいております。ご希望の場合は、お早めにお問い合わせください。</p>";
       cached = cached.replace(/<main\b[^>]*\bid="dm-(hotel|elder|hospital|hoikuen)"[^>]*>[\s\S]*?<\/main>/g, (documentHtml, industry) => {
         let updated = documentHtml;
