@@ -566,6 +566,53 @@ export function GET() {
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 };
       cached = cached.replace('</head>', '<style id="dm-dental-viewer">#dm-dental{display:none!important}html.dm-dental-active .dm-document:not(#dm-dental),html.dm-dental-active main[id^="dm-"]:not(#dm-dental){display:none!important}html.dm-dental-active #dm-dental{display:block!important}#dm-dental-button,html.dm-dental-active .dm-existing-industry-button{background:var(--dm-tab-inactive-bg,#fff)!important;color:var(--dm-tab-inactive-fg,#20394b)!important;border-color:var(--dm-tab-inactive-border,#cbd5df)!important;box-shadow:var(--dm-tab-inactive-shadow,none)!important}html.dm-dental-active #dm-dental-button{background:var(--dm-tab-active-bg,#20394b)!important;color:var(--dm-tab-active-fg,#fff)!important;border-color:var(--dm-tab-active-border,#20394b)!important;box-shadow:var(--dm-tab-active-shadow,none)!important}#dm-dental .sheet{break-inside:avoid}</style></head>').replace('</body>', '<script>('+dentalUi.toString()+')();</script></body>');
+      // Add one line of space before the application boxes only when the A4 page fits.
+      const contactGapUi = function fitContactGap(){
+  function measure(){
+    const sheets=Array.from(document.querySelectorAll('main[id^="dm-"] .sheet.dm-last-page')).filter(s=>s.querySelector('.dm-application-intro')&&s.querySelector('.dm-line-contact'));
+    for(const sheet of sheets){
+      sheet.classList.remove('dm-contact-blank-line');
+      const main=sheet.closest('main');
+      const wrapper=main.cloneNode(false);
+      wrapper.removeAttribute('hidden');
+      wrapper.setAttribute('aria-hidden','true');
+      for(const [key,value] of Object.entries({display:'block',position:'fixed',left:'-3000px',top:'0',width:'210mm',height:'auto',minWidth:'0',maxWidth:'none',margin:'0',padding:'0',visibility:'hidden',pointerEvents:'none',overflow:'visible'}))wrapper.style.setProperty(key.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important');
+      const clone=sheet.cloneNode(true);
+      clone.classList.add('dm-contact-blank-line');
+      for(const [key,value] of Object.entries({display:'flex',position:'relative',boxSizing:'border-box',width:'210mm',minWidth:'210mm',maxWidth:'210mm',height:'297mm',minHeight:'297mm',maxHeight:'297mm',margin:'0',overflow:'visible',zoom:'1',transform:'none'}))clone.style.setProperty(key.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important');
+      wrapper.append(clone);
+      main.parentElement.append(wrapper);
+      try{
+        const intro=clone.querySelector('.dm-application-intro');
+        const last=intro.lastElementChild;
+        const line=parseFloat(getComputedStyle(last).lineHeight)||parseFloat(getComputedStyle(last).fontSize)*1.5||24;
+        clone.style.setProperty('--dm-contact-blank-height',line+'px');
+        const page=clone.getBoundingClientRect(), style=getComputedStyle(clone);
+        const limit=page.bottom-(parseFloat(style.paddingBottom)||0);
+        const children=Array.from(clone.querySelectorAll('.content, .content > *, .footer, .footer > *')).filter(e=>e.getClientRects().length);
+        const bottom=Math.max(...children.map(e=>e.getBoundingClientRect().bottom));
+        const fits=page.height>0&&children.length>0&&bottom<=limit+1&&clone.scrollHeight<=clone.clientHeight+1;
+        if(fits){sheet.style.setProperty('--dm-contact-blank-height',line+'px');sheet.classList.add('dm-contact-blank-line');}
+        else sheet.style.removeProperty('--dm-contact-blank-height');
+      }finally{wrapper.remove();}
+    }
+  }
+  let scheduled=false;
+  function queue(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;measure();});}
+  function init(){
+    queue();
+    if(document.fonts)document.fonts.ready.then(queue);
+    window.addEventListener('load',queue,{once:true});
+    window.addEventListener('resize',queue);
+    window.addEventListener('beforeprint',measure);
+    window.addEventListener('afterprint',queue);
+    const print=window.matchMedia('print');
+    if(print.addEventListener)print.addEventListener('change',e=>{if(e.matches)measure();else queue();});
+    document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&['ホテル','老人ホーム','保育園','中小規模病院','歯科医院'].includes(b.textContent.trim()))queue();});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+};
+      cached = cached.replace('</head>', "<style id=\"dm-fit-contact-blank-line\">.sheet.dm-last-page.dm-contact-blank-line .dm-application-intro{padding-bottom:var(--dm-contact-blank-height,6mm)!important}</style></head>").replace('</body>', '<script>('+contactGapUi.toString()+')();</script></body>');
     }
     return new Response(cached, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
   } catch {
