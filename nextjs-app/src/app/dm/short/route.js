@@ -580,22 +580,25 @@ export function GET() {
     const photo=fin.closest('.sheet'),content=photo?.querySelector('.content');
     const direct=(node,parent)=>{while(node&&node.parentElement!==parent)node=node.parentElement;return node;};
     if(!photo||!content)return;
-    const finBlock=direct(fin,content);
-    if(!finBlock||!finBlock.previousElementSibling)return;
+    const rows=Array.from(content.querySelectorAll('.item'));
+    const finIndex=rows.indexOf(fin);
+    if(finIndex<1)return;
     function split(page,node,photoStyle){
       const body=page.querySelector('.content'),footer=page.querySelector('footer.footer');
-      const start=body&&direct(node,body);
-      if(!body||!footer||!start)return null;
+      if(!body||!footer||!body.contains(node))return null;
       const next=page.cloneNode(false),nextBody=body.cloneNode(false);
       next.removeAttribute('id');nextBody.removeAttribute('id');
       if(!photoStyle)next.classList.remove('photo-explanation-sheet');
       next.append(nextBody,footer.cloneNode(true));
-      let current=start;
-      while(current){const following=current.nextSibling;nextBody.append(current);current=following;}
+      // Split at the individual photo row, not its shared wrapper.
+      const range=document.createRange();
+      range.setStartBefore(node);
+      range.setEnd(body,body.childNodes.length);
+      nextBody.append(range.extractContents());
       page.after(next);
       return next;
     }
-    const alumPage=split(photo,finBlock,true);
+    const alumPage=split(photo,fin,true);
     if(!alumPage)return;
     const healthPage=health.closest('.sheet'),healthBody=healthPage?.querySelector('.content');
     const healthBlock=healthBody&&direct(health,healthBody);
