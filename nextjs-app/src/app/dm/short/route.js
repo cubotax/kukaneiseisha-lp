@@ -566,6 +566,62 @@ export function GET() {
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 };
       cached = cached.replace('</head>', '<style id="dm-dental-viewer">#dm-dental{display:none!important}html.dm-dental-active .dm-document:not(#dm-dental),html.dm-dental-active main[id^="dm-"]:not(#dm-dental){display:none!important}html.dm-dental-active #dm-dental{display:block!important}#dm-dental-button,html.dm-dental-active .dm-existing-industry-button{background:var(--dm-tab-inactive-bg,#fff)!important;color:var(--dm-tab-inactive-fg,#20394b)!important;border-color:var(--dm-tab-inactive-border,#cbd5df)!important;box-shadow:var(--dm-tab-inactive-shadow,none)!important}html.dm-dental-active #dm-dental-button{background:var(--dm-tab-active-bg,#20394b)!important;color:var(--dm-tab-active-fg,#fff)!important;border-color:var(--dm-tab-active-border,#20394b)!important;box-shadow:var(--dm-tab-active-shadow,none)!important}#dm-dental .sheet{break-inside:avoid}</style></head>').replace('</body>', '<script>('+dentalUi.toString()+')();</script></body>');
+      // Repage only the hotel DM; keep the original image and text styles.
+      const hotelPaginationUi = function hotelPagination(){
+  function init(){
+    const hotel=document.getElementById('dm-hotel');
+    if(!hotel||hotel.dataset.hotelPagination==='done')return;
+    const sheets=()=>Array.from(hotel.querySelectorAll('.sheet'));
+    const fin=Array.from(hotel.querySelectorAll('.item')).find(el=>Array.from(el.querySelectorAll('img')).some(img=>img.alt.includes('アルミフィン'))||Array.from(el.querySelectorAll('h2,h3,h4')).some(h=>h.textContent.includes('アルミフィン')));
+    const health=Array.from(hotel.querySelectorAll('h2,h3')).find(h=>h.textContent.replace(/\s/g,'').startsWith('エアコン内部のカビや汚れが、健康'));
+    if(!fin||!health)return;
+    const photo=fin.closest('.sheet'),content=photo?.querySelector('.content');
+    const direct=(node,parent)=>{while(node&&node.parentElement!==parent)node=node.parentElement;return node;};
+    if(!photo||!content)return;
+    const finBlock=direct(fin,content);
+    if(!finBlock||!finBlock.previousElementSibling)return;
+    function split(page,node,photoStyle){
+      const body=page.querySelector('.content'),footer=page.querySelector('footer.footer');
+      const start=body&&direct(node,body);
+      if(!body||!footer||!start)return null;
+      const next=page.cloneNode(false),nextBody=body.cloneNode(false);
+      next.removeAttribute('id');nextBody.removeAttribute('id');
+      if(!photoStyle)next.classList.remove('photo-explanation-sheet');
+      next.append(nextBody,footer.cloneNode(true));
+      let current=start;
+      while(current){const following=current.nextSibling;nextBody.append(current);current=following;}
+      page.after(next);
+      return next;
+    }
+    const alumPage=split(photo,finBlock,true);
+    if(!alumPage)return;
+    const healthPage=health.closest('.sheet'),healthBody=healthPage?.querySelector('.content');
+    const healthBlock=healthBody&&direct(health,healthBody);
+    if(healthBlock&&healthPage===alumPage&&healthBlock.previousElementSibling){
+      split(alumPage,healthBlock,false);
+    }else if(healthBlock&&healthPage!==alumPage&&healthPage.previousElementSibling===alumPage){
+      const alumBody=alumPage.querySelector('.content');
+      while(healthBody.firstChild&&healthBody.firstChild!==healthBlock)alumBody.append(healthBody.firstChild);
+    }
+    const pages=sheets();
+    pages.forEach((page,i)=>{
+      const footer=page.querySelector('footer.footer');
+      const number=footer&&Array.from(footer.querySelectorAll('span')).find(e=>/^\d{2}\s*\/\s*\d{2}$/.test(e.textContent.trim()));
+      if(number)number.textContent=String(i+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0');
+    });
+    hotel.dataset.hotelPagination='done';
+    function updateCount(){
+      if(location.hash!=='#hotel')return;
+      const counter=Array.from(document.querySelectorAll('body *')).find(e=>e.children.length===0&&/^全\s*\d+\s*ページ$/.test(e.textContent.trim()));
+      if(counter)counter.textContent='全'+pages.length+'ページ';
+    }
+    updateCount();
+    window.addEventListener('hashchange',()=>requestAnimationFrame(updateCount));
+    document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.textContent.trim()==='ホテル')requestAnimationFrame(updateCount);});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+};
+      cached = cached.replace('</body>', '<script>('+hotelPaginationUi.toString()+')();</script></body>');
       // Add one line of space before the application boxes only when the A4 page fits.
       const contactGapUi = function fitContactGap(){
   function measure(){
