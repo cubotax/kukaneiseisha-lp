@@ -462,7 +462,7 @@ export function GET() {
       // Match the established body emphasis for the first-page problem statement, including hotels.
       cached = cached.replace(/<p(\s[^>]*)?>\s*(?:<strong[^>]*>\s*)?(?:<span[^>]*>\s*)?それが、エアコンの内部(?:の汚れ)?です。\s*(?:<\/span>\s*)?(?:<\/strong>\s*)?<\/p>/g, (_, attrs = '') => '<p' + attrs + '><strong><span class="body-emphasis">それが、エアコンの内部の汚れです。</span></strong></p>');
       // Approved shared disassembly introduction and emphasis, including the hotel photo section.
-      const disassemblyLead = '<p><strong><span class="body-emphasis">しかし、エアコン内部の汚れを把握し、取り除くためには、分解が必要です。</span></strong></p><p>そのため、汚れに気づかないまま、何年も使い続けていることも珍しくありません。</p>';
+      const disassemblyLead = '<p><strong><span class="body-emphasis">しかし、エアコン内部の汚れを把握し、取り除くためには、本体を分解する必要があります。</span></strong></p><p>そのため、汚れに気づかないまま、何年も使い続けていることも珍しくありません。</p>';
       const priorDisassemblyLead = /<p(?:\s[^>]*)?>\s*(?:<strong[^>]*>\s*)?(?:<span[^>]*>\s*)?しかし、エアコン(?:の)?内部は、(?:そうした)?日々の清掃だけでは(?:なかなか)?手が届かない場所です。\s*(?:<\/span>\s*)?(?:<\/strong>\s*)?<\/p>/g;
       cached = cached.replace(priorDisassemblyLead, disassemblyLead);
       cached = cached.replace(/(<h2\b[^>]*>(?:実際に)?ホテルのエアコン内部で目にした汚れとは？<\/h2>\s*)(<p\b[^>]*>(?:実際に)?私たちが洗浄してきたホテルでも、エアコン内部に想像以上の汚れが蓄積しているケースを数多く目にしてきました。<\/p>)/g, '$1<p>ホテルの清掃スタッフの皆様は、日々、お客様が快適に過ごせるよう、丁寧な客室清掃や衛生管理に取り組まれていることと思います。</p>' + disassemblyLead + '$2');
@@ -484,7 +484,7 @@ export function GET() {
     const kicker=find(page1,'p,div,span','病院の衛生管理についてのご提案');
     if(kicker)kicker.textContent='歯科医院の衛生管理についてのご提案';
     const start=find(page1,'p','新型コロナ流行以降、病院では、衛生管理に一層気を配られていることと思います。');
-    const lead=Array.from(page1.querySelectorAll('p')).find(p=>norm(p.textContent).includes('エアコン内部の汚れを把握し、取り除くためには、分解が必要です。'));
+    const lead=Array.from(page1.querySelectorAll('p')).find(p=>norm(p.textContent).includes('エアコン内部の汚れを把握し、取り除くためには、本体を分解する必要があります。'));
     if(!start||!lead||start.parentNode!==lead.parentNode)return;
     const intro=document.createElement('template');
     intro.innerHTML='<p>患者様が安心して治療を受けられるように、診療室や待合室の清掃、診療台の消毒や診療器具の滅菌など、さまざまなことに気を配られていることと思います。</p><p>しかし、院内をどれだけきれいにしていても、日常の清掃だけでは手が届かない場所があります。</p><p><strong><span class="body-emphasis">それが、エアコンの内部の汚れです。</span></strong></p><p>フィルターや吹き出し口をきれいにしていても、その奥にある汚れまではなかなか確認できません。</p><p>一見きれいに見えるエアコンでも、内部の衛生状態は外側からでは分からないものです。</p>';
