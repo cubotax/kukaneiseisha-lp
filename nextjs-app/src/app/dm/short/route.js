@@ -461,6 +461,8 @@ export function GET() {
       for (const [oldCopy, newCopy] of finalHealthCopy) cached = cached.replaceAll(oldCopy, newCopy);
       // Underline the trial-to-main-installation discount sentence without changing copy or layout.
       cached = cached.replace(/お試し(?:利用後も|洗浄をご利用いただいた場合も)、(?:その後の)?本施工には初回10[％%]OFF(?:キャンペーン)?を適用できます。/g, sentence => '<span class="dm-trial-discount-underline" style="text-decoration:underline;text-underline-offset:0.15em">' + sentence + '</span>');
+      // Underline the entire trial-plan introduction, without changing its wording.
+      cached = cached.replaceAll("そこで、本施工前に品質を確かめられる「お試し1台洗浄の特別プラン」をご用意しています。", '<span class="dm-trial-intro-underline" style="text-decoration:underline;text-underline-offset:0.15em">' + "そこで、本施工前に品質を確かめられる「お試し1台洗浄の特別プラン」をご用意しています。" + '</span>');
     }
     return new Response(cached, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
   } catch {
