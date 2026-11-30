@@ -490,7 +490,7 @@ export function GET() {
     const lead=Array.from(page1.querySelectorAll('p')).find(p=>norm(p.textContent).includes('エアコン内部の汚れを取り除くためには、本体の分解が必要となり、専門的な知識や技術が求められます。'));
     if(!start||!lead||start.parentNode!==lead.parentNode)return;
     const intro=document.createElement('template');
-    intro.innerHTML='<p>患者様が安心して治療を受けられるように、診療室や待合室の清掃、診療台の消毒や診療器具の滅菌など、さまざまなことに気を配られていることと思います。</p><p>しかし、院内をどれだけきれいにしていても、日常の清掃だけでは手が届かない場所があります。</p><p><strong><span class="body-emphasis">それが、エアコンの内部の汚れです。</span></strong></p><p>フィルターや吹き出し口をきれいにしていても、その奥にある汚れまではなかなか確認できません。</p><p>一見きれいに見えるエアコンでも、内部の衛生状態は外側からでは分からないものです。</p>';
+    intro.innerHTML='<p>新型コロナ流行以降、歯科医院をはじめとする医療機関では、衛生管理に一層気を配られていることと思います。</p><p>日々の清掃はもちろんのこと、診療器具の消毒や滅菌など、患者様が安心して治療を受けられるよう、さまざまな対策を重ねているのではないでしょうか。</p><p>しかし、院内をどれだけきれいにしていても、日常の清掃だけでは手が届かない場所があります。</p><p><strong><span class="body-emphasis">それが、エアコンの内部の汚れです。</span></strong></p><p>フィルターや吹き出し口をきれいにしていても、その奥にある汚れまではなかなか確認できません。</p><p>一見きれいに見えるエアコンでも、内部の衛生状態は外側からでは分からないものです。</p>';
     const originalProblem=find(page1,'h2,h3,h4,p','問題は、病院の日常清掃が不十分なことではありません。');
     const originalStaff=find(page1,'p','病院の職員の皆様は、日々、患者様が安心して過ごせるよう、丁寧な清掃や衛生管理に取り組まれていることと思います。');
     const problem=originalProblem?originalProblem.cloneNode(true):document.createElement('h2');
