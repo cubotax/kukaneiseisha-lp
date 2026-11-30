@@ -488,6 +488,14 @@ export function GET() {
     if(!start||!lead||start.parentNode!==lead.parentNode)return;
     const intro=document.createElement('template');
     intro.innerHTML='<p>患者様が安心して治療を受けられるように、診療室や待合室の清掃、診療台の消毒や診療器具の滅菌など、さまざまなことに気を配られていることと思います。</p><p>しかし、院内をどれだけきれいにしていても、日常の清掃だけでは手が届かない場所があります。</p><p><strong><span class="body-emphasis">それが、エアコンの内部の汚れです。</span></strong></p><p>フィルターや吹き出し口をきれいにしていても、その奥にある汚れまではなかなか確認できません。</p><p>一見きれいに見えるエアコンでも、内部の衛生状態は外側からでは分からないものです。</p>';
+    const originalProblem=find(page1,'h2,h3,h4,p','問題は、病院の日常清掃が不十分なことではありません。');
+    const originalStaff=find(page1,'p','病院の職員の皆様は、日々、患者様が安心して過ごせるよう、丁寧な清掃や衛生管理に取り組まれていることと思います。');
+    const problem=originalProblem?originalProblem.cloneNode(true):document.createElement('h2');
+    if(!originalProblem)problem.className='section';
+    problem.textContent='問題は、歯科医院の日常清掃が不十分なことではありません。';
+    const staff=originalStaff?originalStaff.cloneNode(true):document.createElement('p');
+    staff.textContent='歯科医院のスタッフの皆様は、日々、患者様が安心して治療を受けられるよう、丁寧な清掃や衛生管理に取り組まれていることと思います。';
+    intro.content.append(problem,staff);
     start.before(intro.content);
     let node=start;while(node&&node!==lead){const next=node.nextSibling;node.remove();node=next;}
     const health=find(dental,'h2,h3','エアコン内部のカビや汚れが、健康に及ぼす影響とは？');
