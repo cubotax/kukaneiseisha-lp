@@ -462,7 +462,7 @@ export function GET() {
       // Match the established body emphasis for the first-page problem statement, including hotels.
       cached = cached.replace(/<p(\s[^>]*)?>\s*(?:<strong[^>]*>\s*)?(?:<span[^>]*>\s*)?それが、エアコンの内部(?:の汚れ)?です。\s*(?:<\/span>\s*)?(?:<\/strong>\s*)?<\/p>/g, (_, attrs = '') => '<p' + attrs + '><strong><span class="body-emphasis">それが、エアコンの内部の汚れです。</span></strong></p>');
       // Approved shared disassembly introduction and emphasis, including the hotel photo section.
-      const disassemblyLead = '<p><strong><span class="body-emphasis">しかし、エアコン内部の汚れを取り除くためには、本体の分解が必要となり、専門的な知識や技術が求められます。</span></strong></p><p>そのため、汚れに気づかないまま、何年も使い続けていることも珍しくありません。</p>';
+      const disassemblyLead = '<p><strong><span class="body-emphasis">しかし、エアコン内部の汚れを取り除くためには、本体の分解が必要となり、専門的な知識や技術が求められます。</span></strong></p><p>そのため、汚れに気づかないまま、長期間放置されているケースも珍しくありません。</p>';
       const priorDisassemblyLead = /<p(?:\s[^>]*)?>\s*(?:<strong[^>]*>\s*)?(?:<span[^>]*>\s*)?しかし、エアコン(?:の)?内部は、(?:そうした)?日々の清掃だけでは(?:なかなか)?手が届かない場所です。\s*(?:<\/span>\s*)?(?:<\/strong>\s*)?<\/p>/g;
       cached = cached.replace(priorDisassemblyLead, disassemblyLead);
       cached = cached.replace(/(<h2\b[^>]*>(?:実際に)?ホテルのエアコン内部で目にした汚れとは？<\/h2>\s*)(<p\b[^>]*>(?:実際に)?私たちが洗浄してきたホテルでも、エアコン内部に想像以上の汚れが蓄積しているケースを数多く目にしてきました。<\/p>)/g, '$1<p>ホテルの清掃スタッフの皆様は、日々、お客様が快適に過ごせるよう、丁寧な客室清掃や衛生管理に取り組まれていることと思います。</p>' + disassemblyLead + '$2');
