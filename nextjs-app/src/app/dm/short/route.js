@@ -497,7 +497,7 @@ export function GET() {
     const originalStaff=find(page1,'p','病院の職員の皆様は、日々、患者様が安心して過ごせるよう、丁寧な清掃や衛生管理に取り組まれていることと思います。');
     const problem=originalProblem?originalProblem.cloneNode(true):document.createElement('h2');
     if(!originalProblem)problem.className='section';
-    problem.textContent='問題は、歯科医院の日常清掃が不十分なことではありません。';
+    problem.textContent='問題は、日常清掃が不十分なことではありません。';
     const staff=originalStaff?originalStaff.cloneNode(true):document.createElement('p');
     staff.textContent='歯科医院のスタッフの皆様は、日々、患者様が安心して治療を受けられるよう、丁寧な清掃や衛生管理に取り組まれていることと思います。';
     intro.content.append(problem,staff);
