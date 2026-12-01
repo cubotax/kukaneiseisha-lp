@@ -479,6 +479,7 @@ export function GET() {
       const freeInspectionCopy='無料点検のみのご利用も可能ですので、この機会にぜひご活用ください。';
       cached = cached.replaceAll('無料点検のみの利用も可能で、洗浄のご依頼は不要です。',freeInspectionCopy);
       cached = cached.replace(/(<p\b[^>]*>(?:お試し利用後も|お試し洗浄をご利用いただいた場合も)、本施工には初回10％OFFを適用できます。<\/p>)(?!\s*<p\b[^>]*>\s*無料点検のみのご利用も可能ですので)/g, '$1<p>'+freeInspectionCopy+'</p>');
+      cached = cached.replaceAll("点検を受けたからといって、洗浄をご依頼いただく必要はありません。", "点検を受けたからといって、必ずしも洗浄をご依頼いただく必要はありません。");
       // Add the dental edition without changing the original four layouts.
       const dentalUi = function dentalViewer(){
   function init(){
