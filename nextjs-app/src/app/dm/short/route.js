@@ -467,7 +467,7 @@ export function GET() {
       cached = cached.replace(priorDisassemblyLead, disassemblyLead);
       cached = cached.replace(/(<h2\b[^>]*>(?:実際に)?ホテルのエアコン内部で目にした汚れとは？<\/h2>\s*)(<p\b[^>]*>(?:実際に)?私たちが洗浄してきたホテルでも、エアコン内部に想像以上の汚れが蓄積しているケースを数多く目にしてきました。<\/p>)/g, '$1<p>ホテルの清掃スタッフの皆様は、日々、お客様が快適に過ごせるよう、丁寧な客室清掃や衛生管理に取り組まれていることと思います。</p>' + disassemblyLead + '$2');
 
-      cached = cached.replaceAll("<p>見た目はきれいなエアコンでも、内部にはホコリや黒いカビ状の汚れがたまっていることがあります。</p>", "<p>フィルターや吹き出し口をきれいにしていても、その奥にある汚れまではなかなか確認できません。</p><p>一見きれいに見えるエアコンでも、内部の衛生状態は外側からでは分からないものです。</p>");
+      cached = cached.replaceAll("<p>見た目はきれいなエアコンでも、内部にはホコリや黒いカビ状の汚れがたまっていることがあります。</p>", "<p>フィルターや吹き出し口をいくらきれいにしていても、エアコン内部に蓄積した汚れまで外からは確認できません。</p>");
       cached = cached.replace(/(?:実際に、?)?私たちが洗浄してきた(?:施設|ホテル)でも、エアコン内部に想像以上の汚れが蓄積しているケースを数多く目にしてきました。/g, "実際に、私たちが洗浄してきた施設でも、エアコン内部に想像以上の汚れが蓄積しているケースを数多く目にしてきました。");
       cached = cached.replace(/<main\b[^>]*\bid="dm-(hotel|elder|hospital|hoikuen)"[^>]*>[\s\S]*?<\/main>/g, (html, industry) => html.replace("実際に、私たちが洗浄してきた施設でも、エアコン内部に想像以上の汚れが蓄積しているケースを数多く目にしてきました。", "実際に、私たちが洗浄してきた施設でも、エアコン内部に想像以上の汚れが蓄積しているケースを数多く目にしてきました。".replace('施設でも', ({hotel:'ホテル',elder:'老人ホーム',hospital:'病院',hoikuen:'保育園'})[industry]+'でも')));
       // One blank line after the hotel experience paragraph.
@@ -510,6 +510,7 @@ export function GET() {
       });
       cached = cached.replaceAll("衛生管理に一層気を配られて", "衛生管理により一層気を配られて");
       cached = cached.replace(/(?:日々の清掃だけでは手が|普段のお手入れでは手の|普段の掃除では手の|日常の清掃だけでは手が)届かない場所があります。/g, '日常清掃だけでは手が届かない場所があります。');
+      cached = cached.replace(/<p\b[^>]*>フィルターや吹き出し口をきれいにしていても、その奥にある汚れまではなかなか確認できません。<\/p>\s*<p\b[^>]*>一見きれいに見えるエアコンでも、内部の衛生状態は外側からでは分からないものです。<\/p>/g, "<p>フィルターや吹き出し口をいくらきれいにしていても、エアコン内部に蓄積した汚れまで外からは確認できません。</p>");
       // Add the dental edition without changing the original four layouts.
       const dentalUi = function dentalViewer(){
   function init(){
@@ -530,7 +531,7 @@ export function GET() {
     const lead=Array.from(page1.querySelectorAll('p')).find(p=>norm(p.textContent).includes('エアコン内部の汚れを取り除くためには、本体の分解が必要となり、専門的な知識や技術が求められます。'));
     if(!start||!lead||start.parentNode!==lead.parentNode)return;
     const intro=document.createElement('template');
-    intro.innerHTML='<p>新型コロナ流行以降、歯科医院をはじめとする医療機関では、衛生管理により一層気を配られていることと思います。</p><p>日々の清掃はもちろんのこと、診療器具の消毒や滅菌など、患者様が安心して治療を受けられるよう、さまざまな対策を重ねているのではないでしょうか。</p><p>しかし、院内をどれだけきれいにしていても、日常清掃だけでは手が届かない場所があります。</p><p><strong><span class="body-emphasis">それが、エアコンの内部の汚れです。</span></strong></p><p>フィルターや吹き出し口をきれいにしていても、その奥にある汚れまではなかなか確認できません。</p><p>一見きれいに見えるエアコンでも、内部の衛生状態は外側からでは分からないものです。</p>';
+    intro.innerHTML='<p>新型コロナ流行以降、歯科医院をはじめとする医療機関では、衛生管理により一層気を配られていることと思います。</p><p>日々の清掃はもちろんのこと、診療器具の消毒や滅菌など、患者様が安心して治療を受けられるよう、さまざまな対策を重ねているのではないでしょうか。</p><p>しかし、院内をどれだけきれいにしていても、日常清掃だけでは手が届かない場所があります。</p><p><strong><span class="body-emphasis">それが、エアコンの内部の汚れです。</span></strong></p><p>フィルターや吹き出し口をいくらきれいにしていても、エアコン内部に蓄積した汚れまで外からは確認できません。</p>';
     const originalProblem=find(page1,'h2,h3,h4,p',"問題は、日常清掃が不十分なことではありません。");
     const originalStaff=find(page1,'p','病院の職員の皆様は、日々、患者様が安心して過ごせるよう、丁寧な清掃や衛生管理に取り組まれていることと思います。');
     const problem=originalProblem?originalProblem.cloneNode(true):document.createElement('h2');
