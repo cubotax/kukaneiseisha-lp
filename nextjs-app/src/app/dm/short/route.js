@@ -480,6 +480,7 @@ export function GET() {
       cached = cached.replaceAll('無料点検のみの利用も可能で、洗浄のご依頼は不要です。',freeInspectionCopy);
       cached = cached.replace(/(<p\b[^>]*>(?:お試し利用後も|お試し洗浄をご利用いただいた場合も)、本施工には初回10％OFFを適用できます。<\/p>)(?!\s*<p\b[^>]*>\s*無料点検のみのご利用も可能ですので)/g, '$1<p>'+freeInspectionCopy+'</p>');
       cached = cached.replaceAll("点検を受けたからといって、洗浄をご依頼いただく必要はありません。", "点検を受けたからといって、必ずしも洗浄をご依頼いただく必要はありません。");
+      cached = cached.replaceAll("※割引額は初回施工金額の10％（上限10万円）です。施工金額10万円以上が対象。他の割引との併用不可。", "※初回施工金額の10％割引（10万円以上の施工が対象）。お試し洗浄後も適用可能です。");
       // Add the dental edition without changing the original four layouts.
       const dentalUi = function dentalViewer(){
   function init(){
