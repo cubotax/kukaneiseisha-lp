@@ -790,55 +790,61 @@ export function GET() {
     }
     function packHotel(){
       if(packing||firstIndex<1||middle.length<2||!groups.length||!pageTemplate||!bodyTemplate||!photoBodyTemplate||!footerTemplate||!packedPages[0]?.isConnected)return;
+      // Measure in the actual hotel document, with the same styles, width and
+      // zoom as the visible/printed pages. Never infer the footer position.
+      if(!hotel.getClientRects().length||getComputedStyle(hotel).display==='none')return;
+      if(entries.some(el=>[...(el.matches('img')?[el]:[]),...el.querySelectorAll('img')].some(img=>!img.complete)))return;
       packing=true;
-      const measure=hotel.cloneNode(false);
-      measure.removeAttribute('id');measure.removeAttribute('hidden');measure.setAttribute('aria-hidden','true');
-      const css=(el,values)=>{for(const [key,value] of Object.entries(values))el.style.setProperty(key.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important');};
-      css(measure,{display:'block',position:'fixed',left:'-10000px',top:'0',width:'210mm',minWidth:'210mm',maxWidth:'none',height:'auto',margin:'0',padding:'0',visibility:'hidden',pointerEvents:'none',overflow:'visible',zoom:'1',transform:'none'});
-      hotel.parentElement.appendChild(measure);
+      const marker=packedPages[0],oldPages=packedPages.slice(),created=[];
+      const oldLocations=entries.map(el=>({el,parent:el.parentNode}));
+      let committed=false;
       try{
-        let test,body,footer,limit;
-        function startPage(first){
-          test=(first?photoTemplate:pageTemplate).cloneNode(false);
+        let page,body,footer,current=[];
+        function newPage(first){
+          page=(first?photoTemplate:pageTemplate).cloneNode(false);
           body=(first?photoBodyTemplate:bodyTemplate).cloneNode(false);
           footer=footerTemplate.cloneNode(true);
-          css(test,{boxSizing:'border-box',display:'flex',flexDirection:'column',position:'relative',width:'210mm',minWidth:'210mm',maxWidth:'210mm',height:'297mm',minHeight:'297mm',maxHeight:'297mm',margin:'0',overflow:'visible',zoom:'1',transform:'none'});
-          test.append(body,footer);measure.replaceChildren(test);
-          const rect=test.getBoundingClientRect(),style=getComputedStyle(test),fr=footer.getBoundingClientRect();
-          limit=rect.bottom-(parseFloat(style.paddingBottom)||0)-fr.height-Math.max(0,parseFloat(getComputedStyle(footer).marginTop)||0)-12;
-          return rect.height>0&&fr.height>0&&limit>body.getBoundingClientRect().top;
+          page.classList.add('hotel-packed-page');
+          body.style.setProperty('flex','0 0 auto','important');
+          body.style.setProperty('min-height','0','important');
+          footer.style.setProperty('flex-shrink','0','important');
+          page.append(body,footer);marker.before(page);created.push(page);
+          current=[];
         }
         function fits(){
-          const children=Array.from(body.children);
-          if(!children.length)return true;
-          const bottom=Math.max(...children.map(el=>el.getBoundingClientRect().bottom+Math.max(0,parseFloat(getComputedStyle(el).marginBottom)||0)));
-          return bottom<=limit&&test.scrollHeight<=test.clientHeight+1;
+          const pr=page.getBoundingClientRect(),fr=footer.getBoundingClientRect();
+          if(!pr.height||!fr.height)return false;
+          const scale=pr.height/(page.offsetHeight||pr.height);
+          const pad=(parseFloat(getComputedStyle(page).paddingBottom)||0)*scale;
+          const reserve=24*scale;
+          const bottomLimit=Math.min(fr.top,pr.bottom-pad-fr.height)-reserve;
+          const blocks=Array.from(body.querySelectorAll('*')).filter(el=>el.getClientRects().length);
+          const bottom=Math.max(body.getBoundingClientRect().bottom,...blocks.map(el=>el.getBoundingClientRect().bottom+Math.max(0,parseFloat(getComputedStyle(el).marginBottom)||0)*scale));
+          return bottom<=bottomLimit&&fr.bottom<=pr.bottom-pad+2*scale;
         }
-        if(!startPage(true))return;
-        const planned=[];let current=[];
+        newPage(true);
         for(const group of groups){
-          const copies=group.map(el=>el.cloneNode(true));
-          body.append(...copies);
+          body.append(...group);
           if(!fits()){
             if(!current.length)return;
-            planned.push(current);current=[];
-            if(!startPage(false))return;
-            body.append(...copies);
+            // Remove the entire heading/paragraph group, not just the overflow.
+            group.forEach(el=>el.remove());
+            newPage(false);
+            body.append(...group);
             if(!fits())return;
           }
           current.push(...group);
         }
-        if(current.length)planned.push(current);
-        if(!planned.length||planned.length>packedPages.length)return;
-        const marker=packedPages[0];
-        const replacement=planned.map((group,i)=>{
-          const page=(i===0?photoTemplate:pageTemplate).cloneNode(false);
-          const content=(i===0?photoBodyTemplate:bodyTemplate).cloneNode(false);
-          content.append(...group);page.append(content,footerTemplate.cloneNode(true));
-          marker.before(page);return page;
-        });
-        packedPages.forEach(p=>p.remove());packedPages=replacement;
-      }finally{measure.remove();packing=false;renumber();updateCount();}
+        if(!created.length)return;
+        oldPages.forEach(p=>p.remove());packedPages=created.slice();committed=true;
+      }finally{
+        if(!committed){
+          // Restore the complete original content, in order, if measurement fails.
+          for(const {el,parent} of oldLocations)parent.appendChild(el);
+          created.forEach(p=>p.remove());
+        }
+        packing=false;renumber();updateCount();
+      }
     }
     hotel.dataset.hotelPagination='done';
     renumber();updateCount();
@@ -857,7 +863,7 @@ export function GET() {
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 };
-      cached = cached.replace('</body>', '<script>('+hotelPaginationUi.toString()+')();</script></body>');
+      cached = cached.replace('</head>', '<style id="dm-hotel-packed-safety">#dm-hotel .hotel-packed-page .content{flex:0 0 auto!important;min-height:0!important}#dm-hotel .hotel-packed-page .footer{flex-shrink:0!important;margin-top:auto}</style></head>').replace('</body>', '<script>('+hotelPaginationUi.toString()+')();</script></body>');
       // Add one line of space before the application boxes only when the A4 page fits.
       const contactGapUi = function fitContactGap(){
   function measure(){
