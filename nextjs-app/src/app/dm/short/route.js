@@ -481,6 +481,10 @@ export function GET() {
       cached = cached.replace(/(<p\b[^>]*>(?:お試し利用後も|お試し洗浄をご利用いただいた場合も)、本施工には初回10％OFFを適用できます。<\/p>)(?!\s*<p\b[^>]*>\s*無料点検のみのご利用も可能ですので)/g, '$1<p>'+freeInspectionCopy+'</p>');
       cached = cached.replaceAll("点検を受けたからといって、洗浄をご依頼いただく必要はありません。", "点検を受けたからといって、必ずしも洗浄をご依頼いただく必要はありません。");
       cached = cached.replaceAll("※割引額は初回施工金額の10％（上限10万円）です。施工金額10万円以上が対象。他の割引との併用不可。", "※初回施工金額の10％割引（10万円以上の施工が対象）。お試し洗浄後も適用可能です。");
+      // Keep only the two approved paragraphs and merge the trial introduction.
+      cached = cached.replace(/(<p\b[^>]*>まずは代表的な1台で、洗浄品質やスタッフの対応、[^<]*?実感していただければと思います。<\/p>)\s*<p\b[^>]*>(?:お試し利用後も|お試し洗浄をご利用いただいた場合も)、本施工には初回10％OFFを適用できます。<\/p>(\s*<p\b[^>]*>無料点検のみのご利用も可能ですので、この機会にぜひご活用ください。<\/p>)/g,'$1$2');
+      cached = cached.replace(/(初めての業者に[^<]*?任せるのは、不安もあると思います。)<\/p>\s*<p\b[^>]*>(そこで、本施工前に品質を確かめられる「お試し1台洗浄(?:の特別プラン)?」をご用意しています。)/g,'$1$2');
+      cached = cached.replaceAll("※初回施工金額の10％割引（10万円以上の施工が対象）。お試し洗浄後も適用可能です。", "<span style=\"display:block;text-align:center!important\">※初回施工金額の10％割引（10万円以上の施工が対象）。お試し洗浄後も適用可能です。</span>");
       // Add the dental edition without changing the original four layouts.
       const dentalUi = function dentalViewer(){
   function init(){
