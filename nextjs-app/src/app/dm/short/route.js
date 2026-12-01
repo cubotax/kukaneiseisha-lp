@@ -585,6 +585,12 @@ export function GET() {
     }
     renumberDental();
     // Pack the four adjacent text sections at paragraph boundaries; preserve all other pages.
+    // Continue into the optional virus/mold treatments instead of forcing a new page.
+    const treatmentHeading=find(dental,'h2,h3','目に見える汚れだけでなく、ウイルスやカビへの対策も。');
+    const treatmentSheet=treatmentHeading?.closest('.sheet');
+    if(treatmentSheet&&treatmentSheet.previousElementSibling===reflowSheets[reflowSheets.length-1]&&!reflowSheets.includes(treatmentSheet)){
+      reflowSheets.push(treatmentSheet);
+    }
     const originalBlocks=reflowSheets.flatMap(s=>Array.from(s.querySelector('.content').children));
     const blockGroups=[];
     for(let i=0;i<originalBlocks.length;i++){
