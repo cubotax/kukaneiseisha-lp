@@ -492,6 +492,8 @@ export function GET() {
       for(const [before,after] of healthAudiencePairs){
         cached = cached.replace(new RegExp(before+'<\\/p>\\s*<p\\b[^>]*>'+"呼吸器疾患や持病のある方、治療などによって免疫機能が低下している方もいらっしゃいます。",'g'),after);
       }
+      // Unify shared headings and hotel offer wording.
+      for(const [from,to] of [["保育園のエアコン洗浄で、大切なのは洗う技術だけではありません。","エアコン洗浄で、大切なのは洗う技術だけではありません。"],["老人ホームのエアコン洗浄で、大切なのは洗う技術だけではありません。","エアコン洗浄で、大切なのは洗う技術だけではありません。"],["ホテルのエアコン洗浄で、大切なのは洗う技術だけではありません。","エアコン洗浄で、大切なのは洗う技術だけではありません。"],["病院のエアコン洗浄で、大切なのは洗う技術だけではありません。","エアコン洗浄で、大切なのは洗う技術だけではありません。"],["多数台の洗浄には、一般的な洗浄とは異なる技術と施工体制が必要です。","複数のエアコンを一度に洗浄するには、一般的な洗浄とは異なる技術と施工体制が必要です。"],["すでにエアコン洗浄を実施されているホテル様へ","すでに定期的なエアコン洗浄を実施されているホテル様へ"],["写真付き無料点検レポートをお申し込みいただいたホテル様は、初回のエアコン洗浄費用を10％割引いたします。","無料点検を申し込まれたホテル様は、初回施工費を10％割引します。"]]) cached = cached.replaceAll(from,to);
       // Add the dental edition without changing the original four layouts.
       const dentalUi = function dentalViewer(){
   function init(){
@@ -524,7 +526,7 @@ export function GET() {
     start.before(intro.content);
     let node=start;while(node&&node!==lead){const next=node.nextSibling;node.remove();node=next;}
     const health=find(dental,'h2,h3','エアコン内部のカビや汚れが、健康に及ぼす影響とは？');
-    const experience=find(dental,'h2,h3','病院のエアコン洗浄で、大切なのは洗う技術だけではありません。');
+    const experience=find(dental,'h2,h3',"エアコン洗浄で、大切なのは洗う技術だけではありません。");
     if(!health||!experience)return;
     const healthSheet=health.closest('.sheet'),content=experience.parentElement;
     if(!healthSheet||!content)return;
