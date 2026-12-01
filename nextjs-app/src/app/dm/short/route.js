@@ -753,21 +753,107 @@ export function GET() {
       const alumBody=alumPage.querySelector('.content');
       while(healthBody.firstChild&&healthBody.firstChild!==healthBlock)alumBody.append(healthBody.firstChild);
     }
-    const pages=sheets();
-    pages.forEach((page,i)=>{
-      const footer=page.querySelector('footer.footer');
-      const number=footer&&Array.from(footer.querySelectorAll('span')).find(e=>/^\d{2}\s*\/\s*\d{2}$/.test(e.textContent.trim()));
-      if(number)number.textContent=String(i+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0');
-    });
-    hotel.dataset.hotelPagination='done';
+    // Pack the middle pages greedily at full A4 size. Preserve the opening,
+    // first photo page, and the complete application/closing page.
+    const initialPages=sheets();
+    const firstIndex=initialPages.indexOf(alumPage);
+    const middle=initialPages.slice(firstIndex,-1);
+    const normal=middle.find(p=>!p.classList.contains('photo-explanation-sheet'));
+    const entries=middle.flatMap(p=>Array.from(p.querySelector('.content')?.children||[]));
+    const groups=[];
+    for(let i=0;i<entries.length;i++){
+      const el=entries[i],group=[el];
+      if(/^H[1-4]$/.test(el.tagName)&&entries[i+1]){
+        group.push(entries[++i]);
+        // Keep stacked headings with the first paragraph.
+        while(/^H[1-4]$/.test(group[group.length-1].tagName)&&entries[i+1])group.push(entries[++i]);
+      }
+      groups.push(group);
+    }
+    const pageTemplate=normal?.cloneNode(false),photoTemplate=alumPage.cloneNode(false);
+    const bodyTemplate=normal?.querySelector('.content')?.cloneNode(false);
+    const photoBodyTemplate=alumPage.querySelector('.content')?.cloneNode(false);
+    const footerTemplate=normal?.querySelector('footer.footer')?.cloneNode(true);
+    let packedPages=middle.slice(),packing=false;
+    function renumber(){
+      const pages=sheets();
+      pages.forEach((page,i)=>{
+        const footer=page.querySelector('footer.footer');
+        const number=footer&&Array.from(footer.querySelectorAll('span')).find(e=>/^\d{2}\s*\/\s*\d{2}$/.test(e.textContent.trim()));
+        if(number)number.textContent=String(i+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0');
+      });
+    }
     function updateCount(){
       if(location.hash!=='#hotel')return;
       const counter=Array.from(document.querySelectorAll('body *')).find(e=>e.children.length===0&&/^全\s*\d+\s*ページ$/.test(e.textContent.trim()));
-      if(counter)counter.textContent='全'+pages.length+'ページ';
+      if(counter)counter.textContent='全'+sheets().length+'ページ';
     }
-    updateCount();
-    window.addEventListener('hashchange',()=>requestAnimationFrame(updateCount));
-    document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.textContent.trim()==='ホテル')requestAnimationFrame(updateCount);});
+    function packHotel(){
+      if(packing||firstIndex<1||middle.length<2||!groups.length||!pageTemplate||!bodyTemplate||!photoBodyTemplate||!footerTemplate||!packedPages[0]?.isConnected)return;
+      packing=true;
+      const measure=hotel.cloneNode(false);
+      measure.removeAttribute('id');measure.removeAttribute('hidden');measure.setAttribute('aria-hidden','true');
+      const css=(el,values)=>{for(const [key,value] of Object.entries(values))el.style.setProperty(key.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important');};
+      css(measure,{display:'block',position:'fixed',left:'-10000px',top:'0',width:'210mm',minWidth:'210mm',maxWidth:'none',height:'auto',margin:'0',padding:'0',visibility:'hidden',pointerEvents:'none',overflow:'visible',zoom:'1',transform:'none'});
+      hotel.parentElement.appendChild(measure);
+      try{
+        let test,body,footer,limit;
+        function startPage(first){
+          test=(first?photoTemplate:pageTemplate).cloneNode(false);
+          body=(first?photoBodyTemplate:bodyTemplate).cloneNode(false);
+          footer=footerTemplate.cloneNode(true);
+          css(test,{boxSizing:'border-box',display:'flex',flexDirection:'column',position:'relative',width:'210mm',minWidth:'210mm',maxWidth:'210mm',height:'297mm',minHeight:'297mm',maxHeight:'297mm',margin:'0',overflow:'visible',zoom:'1',transform:'none'});
+          test.append(body,footer);measure.replaceChildren(test);
+          const rect=test.getBoundingClientRect(),style=getComputedStyle(test),fr=footer.getBoundingClientRect();
+          limit=rect.bottom-(parseFloat(style.paddingBottom)||0)-fr.height-Math.max(0,parseFloat(getComputedStyle(footer).marginTop)||0)-12;
+          return rect.height>0&&fr.height>0&&limit>body.getBoundingClientRect().top;
+        }
+        function fits(){
+          const children=Array.from(body.children);
+          if(!children.length)return true;
+          const bottom=Math.max(...children.map(el=>el.getBoundingClientRect().bottom+Math.max(0,parseFloat(getComputedStyle(el).marginBottom)||0)));
+          return bottom<=limit&&test.scrollHeight<=test.clientHeight+1;
+        }
+        if(!startPage(true))return;
+        const planned=[];let current=[];
+        for(const group of groups){
+          const copies=group.map(el=>el.cloneNode(true));
+          body.append(...copies);
+          if(!fits()){
+            if(!current.length)return;
+            planned.push(current);current=[];
+            if(!startPage(false))return;
+            body.append(...copies);
+            if(!fits())return;
+          }
+          current.push(...group);
+        }
+        if(current.length)planned.push(current);
+        if(!planned.length||planned.length>packedPages.length)return;
+        const marker=packedPages[0];
+        const replacement=planned.map((group,i)=>{
+          const page=(i===0?photoTemplate:pageTemplate).cloneNode(false);
+          const content=(i===0?photoBodyTemplate:bodyTemplate).cloneNode(false);
+          content.append(...group);page.append(content,footerTemplate.cloneNode(true));
+          marker.before(page);return page;
+        });
+        packedPages.forEach(p=>p.remove());packedPages=replacement;
+      }finally{measure.remove();packing=false;renumber();updateCount();}
+    }
+    hotel.dataset.hotelPagination='done';
+    renumber();updateCount();
+    let queued=false;
+    function queue(){
+      if(queued)return;queued=true;
+      requestAnimationFrame(()=>{queued=false;packHotel();});
+    }
+    if(document.fonts)document.fonts.ready.then(queue);
+    for(const img of entries.flatMap(el=>[...(el.matches('img')?[el]:[]),...el.querySelectorAll('img')]))if(!img.complete)img.addEventListener('load',queue,{once:true});
+    window.addEventListener('load',queue,{once:true});
+    window.addEventListener('beforeprint',()=>{if(location.hash==='#hotel')packHotel();});
+    window.addEventListener('hashchange',()=>{if(location.hash==='#hotel')queue();requestAnimationFrame(updateCount);});
+    document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.textContent.trim()==='ホテル'){queue();requestAnimationFrame(updateCount);}});
+    queue();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 };
