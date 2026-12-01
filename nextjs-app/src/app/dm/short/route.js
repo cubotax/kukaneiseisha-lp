@@ -755,20 +755,42 @@ export function GET() {
     }
     // Pack the middle pages greedily at full A4 size. Preserve the opening,
     // first photo page, and the complete application/closing page.
-    // The hotel sticker section must begin on a new printed page.
+    // Allow the hotel sticker section to share the preceding page.
     const stickerHeading=Array.from(hotel.querySelectorAll('h2,h3')).find(el=>el.textContent.replace(/\s/g,'')==="エアコン内部の洗浄履歴を、お客様にも見える形に。");
     const stickerPage=stickerHeading?.closest('.sheet');
     const stickerBody=stickerPage?.querySelector('.content');
     const stickerBlock=stickerBody&&direct(stickerHeading,stickerBody);
-    if(stickerBlock?.previousElementSibling)split(stickerPage,stickerHeading,false);
+    // Do not force a page break at the sticker heading.
     const initialPages=sheets();
     const firstIndex=initialPages.indexOf(alumPage);
     const middle=initialPages.slice(firstIndex,-1);
     const normal=middle.find(p=>!p.classList.contains('photo-explanation-sheet'));
     const entries=middle.flatMap(p=>Array.from(p.querySelector('.content')?.children||[]));
+    const stickerStart=entries.indexOf(stickerBlock);
+    const stickerEnd=entries.findIndex((el,i)=>i>=stickerStart&&el.textContent.trim()==='客室の雰囲気を損なわない、シンプルで落ち着いたデザインを使用しています。');
+    const stickerParts=stickerStart>=0&&stickerEnd>stickerStart?entries.slice(stickerStart,stickerEnd+1):[];
+    const stickerImage=stickerParts.flatMap(el=>[...(el.matches('img')?[el]:[]),...el.querySelectorAll('img')]).find(img=>img.closest('figure.hotel-sticker')||img.alt.includes('洗浄済'));
+    const stickerLast=stickerParts[stickerParts.length-1];
+    const stickerPrevious=stickerParts[stickerParts.length-2];
+    const canMerge=stickerPrevious?.tagName==='P'&&stickerLast?.tagName==='P'&&stickerPrevious.textContent.trim()==='ご希望に応じて客室のエアコンに貼付し、内部まで洗浄していることを宿泊されるお客様にもお伝えできます。';
+    const originalImageStyle=stickerImage?.getAttribute('style');
+    const originalLastStyle=stickerLast?.getAttribute('style');
+    let mergedText=null;
+    function resetSticker(){
+      if(mergedText){mergedText.remove();mergedText=null;}
+      if(stickerImage){if(originalImageStyle===null)stickerImage.removeAttribute('style');else stickerImage.setAttribute('style',originalImageStyle);}
+      if(stickerLast){if(originalLastStyle===null)stickerLast.removeAttribute('style');else stickerLast.setAttribute('style',originalLastStyle);}
+    }
+    function mergeSticker(){
+      if(!canMerge||mergedText)return;
+      mergedText=document.createTextNode(stickerLast.textContent.trim());
+      stickerPrevious.appendChild(mergedText);
+      stickerLast.style.setProperty('display','none','important');
+    }
     const groups=[];
     for(let i=0;i<entries.length;i++){
       const el=entries[i],group=[el];
+      if(i===stickerStart&&stickerParts.length){groups.push(stickerParts);i=stickerEnd;continue;}
       if(/^H[1-4]$/.test(el.tagName)&&entries[i+1]){
         group.push(entries[++i]);
         // Keep stacked headings with the first paragraph.
@@ -801,6 +823,7 @@ export function GET() {
       if(!hotel.getClientRects().length||getComputedStyle(hotel).display==='none')return;
       if(entries.some(el=>[...(el.matches('img')?[el]:[]),...el.querySelectorAll('img')].some(img=>!img.complete)))return;
       packing=true;
+      resetSticker();
       const marker=packedPages[0],oldPages=packedPages.slice(),created=[];
       const oldLocations=entries.map(el=>({el,parent:el.parentNode}));
       let committed=false;
@@ -830,9 +853,26 @@ export function GET() {
         }
         newPage(true);
         for(const group of groups){
-          const startsSticker=group.some(el=>el===stickerBlock||el===stickerHeading||el.contains(stickerHeading));
-          if(startsSticker&&current.length)newPage(false);
           body.append(...group);
+          const isSticker=group===stickerParts&&!!stickerImage;
+          if(isSticker&&!fits()){
+            const baseWidth=stickerImage.offsetWidth;
+            const resize=ratio=>{
+              if(baseWidth<=0)return;
+              stickerImage.style.setProperty('width',Math.round(baseWidth*ratio)+'px','important');
+              stickerImage.style.setProperty('max-width','100%','important');
+              stickerImage.style.setProperty('height','auto','important');
+              stickerImage.style.setProperty('max-height','none','important');
+            };
+            // First retain the original paragraphs and try modest reductions.
+            for(const ratio of [0.95,0.9,0.85,0.8]){resize(ratio);if(fits())break;}
+            // Prefer removing the extra paragraph break to excessive shrinking.
+            if(!fits()&&canMerge){
+              resetSticker();mergeSticker();
+              if(!fits())for(const ratio of [0.95,0.9,0.85,0.8,0.75]){resize(ratio);if(fits())break;}
+            }
+            if(!fits())resetSticker();
+          }
           if(!fits()){
             if(!current.length)return;
             // Remove the entire heading/paragraph group, not just the overflow.
@@ -847,6 +887,7 @@ export function GET() {
         oldPages.forEach(p=>p.remove());packedPages=created.slice();committed=true;
       }finally{
         if(!committed){
+          resetSticker();
           // Restore the complete original content, in order, if measurement fails.
           for(const {el,parent} of oldLocations)parent.appendChild(el);
           created.forEach(p=>p.remove());
