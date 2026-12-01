@@ -755,6 +755,12 @@ export function GET() {
     }
     // Pack the middle pages greedily at full A4 size. Preserve the opening,
     // first photo page, and the complete application/closing page.
+    // The hotel sticker section must begin on a new printed page.
+    const stickerHeading=Array.from(hotel.querySelectorAll('h2,h3')).find(el=>el.textContent.replace(/\s/g,'')==="エアコン内部の洗浄履歴を、お客様にも見える形に。");
+    const stickerPage=stickerHeading?.closest('.sheet');
+    const stickerBody=stickerPage?.querySelector('.content');
+    const stickerBlock=stickerBody&&direct(stickerHeading,stickerBody);
+    if(stickerBlock?.previousElementSibling)split(stickerPage,stickerHeading,false);
     const initialPages=sheets();
     const firstIndex=initialPages.indexOf(alumPage);
     const middle=initialPages.slice(firstIndex,-1);
@@ -824,6 +830,8 @@ export function GET() {
         }
         newPage(true);
         for(const group of groups){
+          const startsSticker=group.some(el=>el===stickerBlock||el===stickerHeading||el.contains(stickerHeading));
+          if(startsSticker&&current.length)newPage(false);
           body.append(...group);
           if(!fits()){
             if(!current.length)return;
