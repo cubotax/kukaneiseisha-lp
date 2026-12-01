@@ -508,6 +508,7 @@ export function GET() {
           return block;
         });
       });
+      cached = cached.replaceAll("衛生管理に一層気を配られて", "衛生管理により一層気を配られて");
       // Add the dental edition without changing the original four layouts.
       const dentalUi = function dentalViewer(){
   function init(){
@@ -524,11 +525,11 @@ export function GET() {
     heading.innerHTML='大切な患者様を迎える<br>空間だからこそ、<br>見えない場所の衛生管理まで。';
     const kicker=find(page1,'p,div,span','病院の衛生管理についてのご提案');
     if(kicker)kicker.textContent='歯科医院の衛生管理についてのご提案';
-    const start=find(page1,'p','新型コロナ流行以降、病院では、衛生管理に一層気を配られていることと思います。');
+    const start=find(page1,'p','新型コロナ流行以降、病院では、衛生管理により一層気を配られていることと思います。');
     const lead=Array.from(page1.querySelectorAll('p')).find(p=>norm(p.textContent).includes('エアコン内部の汚れを取り除くためには、本体の分解が必要となり、専門的な知識や技術が求められます。'));
     if(!start||!lead||start.parentNode!==lead.parentNode)return;
     const intro=document.createElement('template');
-    intro.innerHTML='<p>新型コロナ流行以降、歯科医院をはじめとする医療機関では、衛生管理に一層気を配られていることと思います。</p><p>日々の清掃はもちろんのこと、診療器具の消毒や滅菌など、患者様が安心して治療を受けられるよう、さまざまな対策を重ねているのではないでしょうか。</p><p>しかし、院内をどれだけきれいにしていても、日常の清掃だけでは手が届かない場所があります。</p><p><strong><span class="body-emphasis">それが、エアコンの内部の汚れです。</span></strong></p><p>フィルターや吹き出し口をきれいにしていても、その奥にある汚れまではなかなか確認できません。</p><p>一見きれいに見えるエアコンでも、内部の衛生状態は外側からでは分からないものです。</p>';
+    intro.innerHTML='<p>新型コロナ流行以降、歯科医院をはじめとする医療機関では、衛生管理により一層気を配られていることと思います。</p><p>日々の清掃はもちろんのこと、診療器具の消毒や滅菌など、患者様が安心して治療を受けられるよう、さまざまな対策を重ねているのではないでしょうか。</p><p>しかし、院内をどれだけきれいにしていても、日常の清掃だけでは手が届かない場所があります。</p><p><strong><span class="body-emphasis">それが、エアコンの内部の汚れです。</span></strong></p><p>フィルターや吹き出し口をきれいにしていても、その奥にある汚れまではなかなか確認できません。</p><p>一見きれいに見えるエアコンでも、内部の衛生状態は外側からでは分からないものです。</p>';
     const originalProblem=find(page1,'h2,h3,h4,p',"問題は、日常清掃が不十分なことではありません。");
     const originalStaff=find(page1,'p','病院の職員の皆様は、日々、患者様が安心して過ごせるよう、丁寧な清掃や衛生管理に取り組まれていることと思います。');
     const problem=originalProblem?originalProblem.cloneNode(true):document.createElement('h2');
