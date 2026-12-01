@@ -474,6 +474,11 @@ export function GET() {
       cached = cached.replace(/(実際に、私たちが洗浄してきたホテルでも、エアコン内部に想像以上の汚れが蓄積しているケースを数多く目にしてきました。<\/p>)/g, '$1<div aria-hidden="true" style="height:6mm;min-height:6mm;flex:none"></div>');
       // Approved hospital and nursing-home opening sentence updates.
       for (const [before, after] of [["手指消毒や換気、日々の清掃など、患者様の安心のために対策を重ねているのではないでしょうか。","日々の清掃はもちろんのこと、手指消毒や換気など、患者様が安心して療養できるよう、さまざまな対策を重ねているのではないでしょうか。"],["手指の消毒や換気、日々の清掃など、患者様が安心して診療を受けられるよう、さまざまな対策に取り組まれているのではないでしょうか。","日々の清掃はもちろんのこと、手指消毒や換気など、患者様が安心して療養できるよう、さまざまな対策を重ねているのではないでしょうか。"],["手指消毒や換気、日々の清掃など、入居者の安心のために対策を重ねているのではないでしょうか。","日々の清掃はもちろんのこと、手指消毒や換気など、入居者の皆様が安心して生活できるよう、さまざまな対策を重ねているのではないでしょうか。"],["手指の消毒や換気、毎日の清掃など、入居者の皆様が安心して暮らせるよう、さまざまな対策に取り組まれているのではないでしょうか。","日々の清掃はもちろんのこと、手指消毒や換気など、入居者の皆様が安心して生活できるよう、さまざまな対策を重ねているのではないでしょうか。"]]) cached = cached.replaceAll(before, after);
+      // Approved shared trial and free-inspection copy, preserving each industry's audience.
+      cached = cached.replace(/代表的な1台で、仕上がりやスタッフの対応、(ホテルの営業|介護業務|診療|保育活動)への配慮をご確認ください。/g, (_, activity) => 'まずは代表的な1台で、洗浄品質やスタッフの対応、'+activity+'への配慮などを実感していただければと思います。');
+      const freeInspectionCopy='無料点検のみのご利用も可能ですので、この機会にぜひご活用ください。';
+      cached = cached.replaceAll('無料点検のみの利用も可能で、洗浄のご依頼は不要です。',freeInspectionCopy);
+      cached = cached.replace(/(<p\b[^>]*>(?:お試し利用後も|お試し洗浄をご利用いただいた場合も)、本施工には初回10％OFFを適用できます。<\/p>)(?!\s*<p\b[^>]*>\s*無料点検のみのご利用も可能ですので)/g, '$1<p>'+freeInspectionCopy+'</p>');
       // Add the dental edition without changing the original four layouts.
       const dentalUi = function dentalViewer(){
   function init(){
