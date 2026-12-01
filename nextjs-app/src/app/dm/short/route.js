@@ -531,6 +531,7 @@ export function GET() {
     const scheduling=Array.from(sheets[3].querySelectorAll('p')).filter(p=>/^(患者様の療養や診療業務に配慮し|多数のエアコンを一度に洗浄することが難しい場合には)/.test(p.textContent.trim()));
     scheduling.forEach(p=>newContent.appendChild(p));
     healthSheet.after(newSheet);
+    const reflowSheets=[airSheet,healthSheet,newSheet];
     const pairs=[
       ['私たちが洗浄してきた病院でも','私たちが洗浄してきた歯科医院でも'],
       ['病院のエアコン洗浄で、大切なのは洗う技術だけではありません。','エアコン洗浄で、大切なのは洗う技術だけではありません。'],
@@ -575,9 +576,70 @@ export function GET() {
       const stickerFooter=newSheet.querySelector('footer');
       if(stickerFooter)stickerSheet.appendChild(stickerFooter.cloneNode(true));
       newSheet.after(stickerSheet);
+      reflowSheets.push(stickerSheet);
     }
-    const allSheets=Array.from(dental.querySelectorAll('.sheet'));
-    allSheets.forEach((s,i)=>{const number=Array.from(s.querySelectorAll('footer span')).find(e=>/^\d{2}\s*\/\s*\d{2}$/.test(e.textContent.trim()));if(number)number.textContent=String(i+1).padStart(2,'0')+' / '+String(allSheets.length).padStart(2,'0');});
+    let allSheets=[];
+    function renumberDental(){
+      allSheets=Array.from(dental.querySelectorAll('.sheet'));
+      allSheets.forEach((s,i)=>{const number=Array.from(s.querySelectorAll('footer span')).find(e=>/^\d{2}\s*\/\s*\d{2}$/.test(e.textContent.trim()));if(number)number.textContent=String(i+1).padStart(2,'0')+' / '+String(allSheets.length).padStart(2,'0');});
+    }
+    renumberDental();
+    // Pack the four adjacent text sections at paragraph boundaries; preserve all other pages.
+    const originalBlocks=reflowSheets.flatMap(s=>Array.from(s.querySelector('.content').children));
+    const blockGroups=[];
+    for(let i=0;i<originalBlocks.length;i++){
+      const el=originalBlocks[i], group=[el];
+      if(/^H[234]$/.test(el.tagName)&&originalBlocks[i+1]){
+        group.push(originalBlocks[++i]);
+        if(originalBlocks[i+1]?.matches('figure.hotel-sticker'))group.push(originalBlocks[++i]);
+      }
+      blockGroups.push(group);
+    }
+    const pageTemplate=airSheet.cloneNode(false),bodyTemplate=airContent.cloneNode(false),footerTemplate=airFooter?.cloneNode(true);
+    let packedPages=reflowSheets.slice(), packing=false;
+    function packDental(){
+      if(packing||!footerTemplate||!dental.isConnected||!blockGroups.length)return;
+      packing=true;
+      const measure=dental.cloneNode(false);
+      measure.removeAttribute('id');measure.setAttribute('aria-hidden','true');
+      for(const [k,v] of Object.entries({display:'block',position:'fixed',left:'-10000px',top:'0',width:'210mm',maxWidth:'none',minWidth:'210mm',margin:'0',padding:'0',visibility:'hidden',overflow:'visible',pointerEvents:'none',zoom:'1',transform:'none'}))measure.style.setProperty(k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),v,'important');
+      document.body.appendChild(measure);
+      const planned=[];
+      try{
+        const test=pageTemplate.cloneNode(false),body=bodyTemplate.cloneNode(false),footer=footerTemplate.cloneNode(true);
+        for(const [k,v] of Object.entries({boxSizing:'border-box',display:'flex',flexDirection:'column',width:'210mm',minWidth:'210mm',maxWidth:'210mm',height:'297mm',minHeight:'297mm',maxHeight:'297mm',margin:'0',position:'relative',overflow:'visible',zoom:'1',transform:'none'}))test.style.setProperty(k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),v,'important');
+        test.append(body,footer);measure.append(test);
+        const pageRect=test.getBoundingClientRect(),style=getComputedStyle(test);
+        const footerRect=footer.getBoundingClientRect();
+        const footerMargin=parseFloat(getComputedStyle(footer).marginTop)||0;
+        const reserve=12;
+        const limit=Math.min(pageRect.bottom-(parseFloat(style.paddingBottom)||0)-footerRect.height-Math.max(footerMargin,0),footerRect.top)-reserve;
+        if(!pageRect.height||!footerRect.height||limit<=body.getBoundingClientRect().top)return;
+        let current=[];
+        for(const group of blockGroups){
+          const copies=group.map(el=>el.cloneNode(true));
+          body.append(...copies);
+          const last=copies[copies.length-1];
+          const bottom=Math.max(...Array.from(body.children).map(el=>el.getBoundingClientRect().bottom))+(parseFloat(getComputedStyle(last).marginBottom)||0);
+          if(bottom>limit&&current.length){
+            planned.push(current);current=[];
+            body.replaceChildren(...copies);
+          }
+          current.push(...group);
+        }
+        if(current.length)planned.push(current);
+        if(!planned.length||planned.length>blockGroups.length)return;
+        const marker=packedPages[0];
+        if(!marker?.parentElement)return;
+        const replacement=planned.map(group=>{
+          const page=pageTemplate.cloneNode(false),content=bodyTemplate.cloneNode(false);
+          content.append(...group);page.append(content,footerTemplate.cloneNode(true));
+          marker.before(page);return page;
+        });
+        packedPages.forEach(s=>s.remove());packedPages=replacement;
+        renumberDental();
+      }finally{measure.remove();packing=false;}
+    }
     const hospitalButton=Array.from(document.querySelectorAll('button')).find(b=>norm(b.textContent)==='中小規模病院');
     if(!hospitalButton)return;
     const btn=hospitalButton.cloneNode(false);
@@ -597,7 +659,12 @@ export function GET() {
     for(const [key,s] of [['inactive',inactive],['active',active]]){for(const [k,v] of Object.entries(s))root.style.setProperty('--dm-tab-'+key+'-'+k,v);}
 
     const count=()=>Array.from(document.querySelectorAll('body *')).find(e=>e.children.length===0&&/^全\s*\d+\s*ページ$/.test(e.textContent.trim()));
-    const selectDental=()=>{root.classList.add('dm-dental-active');btn.setAttribute('aria-pressed','true');const c=count();if(c)c.textContent='全'+allSheets.length+'ページ';document.title='空間衛生社 DM｜歯科医院';};
+    const refreshDentalCount=()=>{const c=count();if(c&&root.classList.contains('dm-dental-active'))c.textContent='全'+allSheets.length+'ページ';};
+    const repackDental=()=>{packDental();refreshDentalCount();};
+    const selectDental=()=>{root.classList.add('dm-dental-active');btn.setAttribute('aria-pressed','true');repackDental();document.title='空間衛生社 DM｜歯科医院';};
+    if(document.fonts)document.fonts.ready.then(repackDental);
+    for(const image of originalBlocks.flatMap(el=>Array.from(el.querySelectorAll('img')))){if(!image.complete)image.addEventListener('load',repackDental,{once:true});}
+    window.addEventListener('beforeprint',()=>{if(root.classList.contains('dm-dental-active'))repackDental();});
     const clearDental=()=>{if(!root.classList.contains('dm-dental-active'))return;root.classList.remove('dm-dental-active');btn.setAttribute('aria-pressed','false');const c=count();if(c)c.textContent='全7ページ';};
     btn.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();if(location.hash!=='#dental')history.replaceState(null,'','#dental');selectDental();window.scrollTo(0,0);});
     document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==btn&&['保育園','老人ホーム','ホテル','中小規模病院'].includes(norm(b.textContent))){clearDental();if(location.hash==='#dental')history.replaceState(null,'','#'+({'保育園':'hoikuen','老人ホーム':'elder','ホテル':'hotel','中小規模病院':'hospital'}[norm(b.textContent)]));}},true);
