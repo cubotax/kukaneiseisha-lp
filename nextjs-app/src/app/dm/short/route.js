@@ -494,6 +494,7 @@ export function GET() {
       }
       // Unify shared headings and hotel offer wording.
       for(const [from,to] of [["保育園のエアコン洗浄で、大切なのは洗う技術だけではありません。","エアコン洗浄で、大切なのは洗う技術だけではありません。"],["老人ホームのエアコン洗浄で、大切なのは洗う技術だけではありません。","エアコン洗浄で、大切なのは洗う技術だけではありません。"],["ホテルのエアコン洗浄で、大切なのは洗う技術だけではありません。","エアコン洗浄で、大切なのは洗う技術だけではありません。"],["病院のエアコン洗浄で、大切なのは洗う技術だけではありません。","エアコン洗浄で、大切なのは洗う技術だけではありません。"],["多数台の洗浄には、一般的な洗浄とは異なる技術と施工体制が必要です。","複数のエアコンを一度に洗浄するには、一般的な洗浄とは異なる技術と施工体制が必要です。"],["すでにエアコン洗浄を実施されているホテル様へ","すでに定期的なエアコン洗浄を実施されているホテル様へ"],["写真付き無料点検レポートをお申し込みいただいたホテル様は、初回のエアコン洗浄費用を10％割引いたします。","無料点検を申し込まれたホテル様は、初回施工費を10％割引します。"]]) cached = cached.replaceAll(from,to);
+      for(const oldHeading of ["問題は、保育園の日常清掃が不十分なことではありません。","問題は、施設の日常清掃が不十分なことではありません。","問題は、普段の客室清掃が不十分なことではありません。","問題は、病院の日常清掃が不十分なことではありません。"]) cached = cached.replaceAll(oldHeading,"問題は、日常清掃が不十分なことではありません。");
       // Add the dental edition without changing the original four layouts.
       const dentalUi = function dentalViewer(){
   function init(){
@@ -515,7 +516,7 @@ export function GET() {
     if(!start||!lead||start.parentNode!==lead.parentNode)return;
     const intro=document.createElement('template');
     intro.innerHTML='<p>新型コロナ流行以降、歯科医院をはじめとする医療機関では、衛生管理に一層気を配られていることと思います。</p><p>日々の清掃はもちろんのこと、診療器具の消毒や滅菌など、患者様が安心して治療を受けられるよう、さまざまな対策を重ねているのではないでしょうか。</p><p>しかし、院内をどれだけきれいにしていても、日常の清掃だけでは手が届かない場所があります。</p><p><strong><span class="body-emphasis">それが、エアコンの内部の汚れです。</span></strong></p><p>フィルターや吹き出し口をきれいにしていても、その奥にある汚れまではなかなか確認できません。</p><p>一見きれいに見えるエアコンでも、内部の衛生状態は外側からでは分からないものです。</p>';
-    const originalProblem=find(page1,'h2,h3,h4,p','問題は、病院の日常清掃が不十分なことではありません。');
+    const originalProblem=find(page1,'h2,h3,h4,p',"問題は、日常清掃が不十分なことではありません。");
     const originalStaff=find(page1,'p','病院の職員の皆様は、日々、患者様が安心して過ごせるよう、丁寧な清掃や衛生管理に取り組まれていることと思います。');
     const problem=originalProblem?originalProblem.cloneNode(true):document.createElement('h2');
     if(!originalProblem)problem.className='section';
