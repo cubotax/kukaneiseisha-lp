@@ -512,7 +512,16 @@ export function GET() {
     if(!healthSheet||!content)return;
     const air=document.createElement('template');
     air.innerHTML='<h2 class="'+health.className+'">歯科医院の空調設備に潜む、見えない衛生リスクとは？</h2><p>歯科医院では、歯の切削による粉じんや、唾液・血液を含むエアロゾルなど、診療に伴ってさまざまな微細な粒子が発生します。</p><p>そのため、口腔外バキュームや空気清浄機の活用、定期的な換気など、院内の空気環境にも気を配られていることと思います。</p><p>こうした歯科医院特有の空気環境において、忘れてはならないのが、エアコンや換気設備そのものの衛生管理です。</p><p>2022年に米国のロマリンダ大学歯学部が行った研究では、歯科診療室の空調設備の排気口付近で、他の場所よりも多くの微生物が検出されたことが報告されています。</p><p>さらに、米国疾病予防管理センター（CDC）の医療施設向けガイドラインでは、エアコンや換気設備などの空調設備内部にホコリや水分が蓄積することで、微生物が増殖しやすい環境となり、カビや細菌の拡散リスクが高まることが指摘されています。</p><p><strong><span class="body-emphasis">院内の空気環境を整えるためのエアコンそのものが、カビや細菌の温床になってしまう可能性があるのです。</span></strong></p><p>診療に伴ってさまざまな微細な粒子が発生する歯科医院だからこそ、空気中の汚れへの対策だけでなく、エアコン内部の衛生状態にも目を向ける必要があるのではないでしょうか。</p>';
-    health.before(air.content);
+    // Give the expanded dental air-hygiene section its own A4 page.
+    const airSheet=healthSheet.cloneNode(false);
+    airSheet.removeAttribute('id');
+    const airContent=health.parentElement.cloneNode(false);
+    airContent.removeAttribute('id');
+    airContent.appendChild(air.content);
+    airSheet.appendChild(airContent);
+    const airFooter=healthSheet.querySelector('footer');
+    if(airFooter)airSheet.appendChild(airFooter.cloneNode(true));
+    healthSheet.before(airSheet);
     const newSheet=healthSheet.cloneNode(false);
     const newContent=content.cloneNode(false);
     newSheet.appendChild(newContent);
@@ -539,6 +548,34 @@ export function GET() {
     ];
     const walk=document.createTreeWalker(dental,NodeFilter.SHOW_TEXT);let t;
     while(t=walk.nextNode()){for(const [from,to] of pairs)t.nodeValue=t.nodeValue.split(from).join(to);}
+    // Reuse the hotel's complete sticker section and image, adapting only audience wording.
+    const hotel=document.getElementById('dm-hotel');
+    const stickerHeading=hotel&&find(hotel,'h2,h3','エアコン内部の洗浄履歴を、お客様にも見える形に。');
+    const stickerEnd=hotel&&find(hotel,'p','客室の雰囲気を損なわない、シンプルで落ち着いたデザインを使用しています。');
+    if(stickerHeading&&stickerEnd&&stickerHeading.parentElement===stickerEnd.parentElement){
+      const stickerSheet=newSheet.cloneNode(false);
+      stickerSheet.removeAttribute('id');
+      const stickerContent=newContent.cloneNode(false);
+      stickerContent.removeAttribute('id');
+      const range=document.createRange();
+      range.setStartBefore(stickerHeading);
+      range.setEndAfter(stickerEnd);
+      stickerContent.appendChild(range.cloneContents());
+      const stickerPairs=[
+        ['エアコン内部の洗浄履歴を、お客様にも見える形に。','エアコン内部の洗浄履歴を、患者様にも見える形に。'],
+        ['ホテルの衛生管理への取り組みをお客様にも','歯科医院の衛生管理への取り組みを患者様にも'],
+        ['客室のエアコンに貼付し','院内のエアコンに貼付し'],
+        ['宿泊されるお客様にも','患者様にも'],
+        ['客室の雰囲気','院内の雰囲気']
+      ];
+      const stickerWalk=document.createTreeWalker(stickerContent,NodeFilter.SHOW_TEXT);
+      let stickerText;
+      while(stickerText=stickerWalk.nextNode()){for(const [a,b] of stickerPairs)stickerText.nodeValue=stickerText.nodeValue.split(a).join(b);}
+      stickerSheet.appendChild(stickerContent);
+      const stickerFooter=newSheet.querySelector('footer');
+      if(stickerFooter)stickerSheet.appendChild(stickerFooter.cloneNode(true));
+      newSheet.after(stickerSheet);
+    }
     const allSheets=Array.from(dental.querySelectorAll('.sheet'));
     allSheets.forEach((s,i)=>{const number=Array.from(s.querySelectorAll('footer span')).find(e=>/^\d{2}\s*\/\s*\d{2}$/.test(e.textContent.trim()));if(number)number.textContent=String(i+1).padStart(2,'0')+' / '+String(allSheets.length).padStart(2,'0');});
     const hospitalButton=Array.from(document.querySelectorAll('button')).find(b=>norm(b.textContent)==='中小規模病院');
