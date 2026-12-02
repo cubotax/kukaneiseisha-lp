@@ -924,74 +924,87 @@ export function GET() {
           }
           function packWorkplace(key){
             const dm=documents[key],s=settings[key];
-            if(!dm||dm.dataset.workplacePacked==='done')return;
+            if(!dm||dm.dataset.workplacePacked==='done'||dm.dataset.workplacePacking==='yes')return;
             const health=Array.from(dm.querySelectorAll('h2,h3')).find(el=>norm(el.textContent)===norm(s.healthHeading));
-            const treatment=Array.from(dm.querySelectorAll('h2,h3')).find(el=>norm(el.textContent)==='目に見える汚れだけでなく、ウイルスやカビへの対策も。');
-            const report=Array.from(dm.querySelectorAll('h2,h3')).find(el=>norm(el.textContent)==='エアコンの衛生管理は、内部の汚れを確認することから始まります。');
-            const start=health?.closest('.sheet'),end=(key==='factory'&&report?report:treatment)?.closest('.sheet');
-            if(!start||!end||!start.getBoundingClientRect().height)return;
-            const original=[];
-            for(let page=start;page;page=page.nextElementSibling){
-              if(!page.matches('.sheet'))return;
-              original.push(page);
-              if(page===end)break;
-            }
-            if(original[original.length-1]!==end)return;
+            const start=health?.closest('.sheet');
+            const sheets=Array.from(dm.querySelectorAll('.sheet'));
+            const final=sheets.find(p=>p.classList.contains('dm-last-page'))||sheets[sheets.length-1];
+            const i=sheets.indexOf(start),j=sheets.indexOf(final);
+            if(i<0||j<=i||!start.getBoundingClientRect().height)return;
+            // All middle pages are one continuous flow, up to the dedicated closing/CTA.
+            const original=sheets.slice(i,j);
             const bodies=original.map(page=>page.querySelector('.content'));
             const footer=start.querySelector('footer');
-            if(!footer||bodies.some(body=>!body))return;
+            if(!footer||bodies.some(body=>!body)||original.some(p=>p.parentElement!==start.parentElement))return;
             const blocks=bodies.flatMap(body=>Array.from(body.children));
             if(!blocks.length)return;
+            for(const img of blocks.flatMap(el=>[...(el.matches('img')?[el]:[]),...el.querySelectorAll('img')])){
+              img.loading='eager';
+              if(!img.complete&&!img.dataset.workplaceLoad){
+                img.dataset.workplaceLoad='yes';
+                const again=()=>{delete dm.dataset.workplacePacked;if(root.getAttribute('data-dm-workplace')===key)select(key);};
+                img.addEventListener('load',again,{once:true});img.addEventListener('error',again,{once:true});
+              }
+            }
             const groups=[];
-            for(let i=0;i<blocks.length;i++){
-              const el=blocks[i];
-              if(el.matches('h2,h3,h4')&&i+1<blocks.length){
+            for(let n=0;n<blocks.length;n++){
+              const el=blocks[n];
+              if(el.matches('h2,h3,h4')&&n+1<blocks.length){
                 const group=[el];
-                while(i+1<blocks.length&&blocks[i+1].matches('h2,h3,h4'))group.push(blocks[++i]);
-                if(i+1<blocks.length)group.push(blocks[++i]);
+                while(n+1<blocks.length&&blocks[n+1].matches('h2,h3,h4'))group.push(blocks[++n]);
+                if(n+1<blocks.length)group.push(blocks[++n]);
                 groups.push(group);
               }else groups.push([el]);
             }
+            const pageHeight=start.offsetHeight;
             const makePage=()=>{
               const p=start.cloneNode(false),body=bodies[0].cloneNode(false),foot=footer.cloneNode(true);
               p.removeAttribute('id');body.removeAttribute('id');foot.removeAttribute('id');
               p.classList.add('workplace-packed-page');
+              body.style.setProperty('flex','0 0 auto','important');
+              body.style.setProperty('min-height','0','important');
+              foot.style.setProperty('flex-shrink','0','important');
               p.append(body,foot);
               return {p,body,foot};
             };
             const test=makePage();
             test.p.setAttribute('aria-hidden','true');
             test.p.style.setProperty('visibility','hidden','important');
+            test.p.style.setProperty('height',pageHeight+'px','important');
+            test.p.style.setProperty('min-height',pageHeight+'px','important');
+            test.p.style.setProperty('max-height',pageHeight+'px','important');
+            test.p.style.setProperty('box-sizing','border-box','important');
             start.before(test.p);
             const planned=[];
+            dm.dataset.workplacePacking='yes';
             function fits(){
               const pr=test.p.getBoundingClientRect(),fr=test.foot.getBoundingClientRect();
               if(!pr.height||!fr.height)return false;
               const scale=pr.height/(test.p.offsetHeight||pr.height);
               const pad=(parseFloat(getComputedStyle(test.p).paddingBottom)||0)*scale;
-              const reserve=24*scale;
-              const limit=Math.min(fr.top,pr.bottom-pad-fr.height)-reserve;
-              const visible=Array.from(test.body.children).filter(el=>el.getClientRects().length);
-              const bottom=Math.max(test.body.getBoundingClientRect().top,...visible.map(el=>el.getBoundingClientRect().bottom+Math.max(0,parseFloat(getComputedStyle(el).marginBottom)||0)*scale));
-              return bottom<=limit&&fr.bottom<=pr.bottom-pad+2*scale;
+              const reserve=16*scale;
+              const limit=pr.top+pageHeight*scale-pad-fr.height-reserve;
+              const visible=Array.from(test.body.querySelectorAll('*')).filter(el=>el.getClientRects().length);
+              const bottom=Math.max(test.body.getBoundingClientRect().bottom,...visible.map(el=>el.getBoundingClientRect().bottom+Math.max(0,parseFloat(getComputedStyle(el).marginBottom)||0)*scale));
+              return bottom<=Math.min(limit,fr.top-reserve);
+            }
+            function measureCopy(el){
+              const clone=el.cloneNode(true);
+              const originals=[...(el.matches('img')?[el]:[]),...el.querySelectorAll('img')];
+              const images=[...(clone.matches('img')?[clone]:[]),...clone.querySelectorAll('img')];
+              images.forEach((img,n)=>{
+                img.loading='eager';
+                const src=originals[n];
+                if(src?.offsetWidth&&src?.offsetHeight){
+                  img.style.setProperty('width',src.offsetWidth+'px','important');
+                  img.style.setProperty('height',src.offsetHeight+'px','important');
+                }
+              });
+              return clone;
             }
             try{
               let current=[];
               for(const group of groups){
-                const measureCopy=el=>{
-                  const clone=el.cloneNode(true);
-                  const originals=[...(el.matches('img')?[el]:[]),...el.querySelectorAll('img')];
-                  const images=[...(clone.matches('img')?[clone]:[]),...clone.querySelectorAll('img')];
-                  images.forEach((img,i)=>{
-                    img.loading='eager';
-                    const source=originals[i];
-                    if(source?.offsetWidth&&source?.offsetHeight){
-                      img.style.setProperty('width',source.offsetWidth+'px','important');
-                      img.style.setProperty('height',source.offsetHeight+'px','important');
-                    }
-                  });
-                  return clone;
-                };
                 let copies=group.map(measureCopy);
                 test.body.append(...copies);
                 if(!fits()){
@@ -1014,9 +1027,9 @@ export function GET() {
               start.before(...replacements);
               original.forEach(p=>p.remove());
               dm.dataset.workplacePacked='done';
-              const sheets=Array.from(dm.querySelectorAll('.sheet'));
-              sheets.forEach((p,i)=>{const n=Array.from(p.querySelectorAll('footer span')).find(el=>/^\d{2}\s*\/\s*\d{2}$/.test(el.textContent.trim()));if(n)n.textContent=String(i+1).padStart(2,'0')+' / '+String(sheets.length).padStart(2,'0');});
-            }finally{test.p.remove();}
+              const all=Array.from(dm.querySelectorAll('.sheet'));
+              all.forEach((p,n)=>{const number=Array.from(p.querySelectorAll('footer span')).find(el=>/^\d{2}\s*\/\s*\d{2}$/.test(el.textContent.trim()));if(number)number.textContent=String(n+1).padStart(2,'0')+' / '+String(all.length).padStart(2,'0');});
+            }finally{test.p.remove();delete dm.dataset.workplacePacking;}
           }
           function select(key){
             if(!documents[key])return;
@@ -1039,6 +1052,7 @@ export function GET() {
             if(map[btn.textContent.trim()]&&root.hasAttribute('data-dm-workplace')){clear();history.replaceState(null,'','#'+map[btn.textContent.trim()]);}
           },true);
           window.addEventListener('hashchange',()=>requestAnimationFrame(sync));
+          if(document.fonts)document.fonts.ready.then(()=>{const key=root.getAttribute('data-dm-workplace');if(documents[key]){delete documents[key].dataset.workplacePacked;select(key);}});
           window.addEventListener('beforeprint',sync);
           sync();
         }
