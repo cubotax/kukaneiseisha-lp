@@ -826,7 +826,7 @@ export function GET() {
               body.append(title);
               for(let i=0;i<s.equipment.length;i++){
                 const p=document.createElement('p');
-                if(i===s.equipment.length-1){
+                if(key!=='factory'&&i===s.equipment.length-1){
                   const strong=document.createElement('strong');strong.textContent=s.equipment[i];p.append(strong);
                 }else p.textContent=s.equipment[i];
                 body.append(p);
@@ -926,11 +926,45 @@ export function GET() {
             root.removeAttribute('data-dm-workplace');
             for(const b of Object.values(buttons))b.setAttribute('aria-pressed','false');
           }
+          function packFactoryEquipment(){
+            const dm=documents.factory;
+            if(!dm)return;
+            const heading=Array.from(dm.querySelectorAll('h2,h3')).find(el=>norm(el.textContent)===norm(settings.factory.equipmentHeading));
+            const health=Array.from(dm.querySelectorAll('h2,h3')).find(el=>norm(el.textContent)===norm(settings.factory.healthHeading));
+            const from=heading?.closest('.sheet'),to=health?.closest('.sheet');
+            if(!from||!to||from===to||to.nextElementSibling!==from)return;
+            const body=health.parentElement,original=heading.parentElement,footer=to.querySelector('footer');
+            if(!body||!original||!footer||!to.getBoundingClientRect().height)return;
+            const nodes=Array.from(original.children);
+            if(nodes[0]!==heading||nodes.length<2)return;
+            to.classList.add('factory-packed-page');
+            function fits(){
+              const pr=to.getBoundingClientRect(),fr=footer.getBoundingClientRect();
+              if(!pr.height||!fr.height)return false;
+              const scale=pr.height/(to.offsetHeight||pr.height);
+              const pad=(parseFloat(getComputedStyle(to).paddingBottom)||0)*scale;
+              const bottomLimit=Math.min(fr.top,pr.bottom-pad-fr.height)-20*scale;
+              const bottom=Math.max(...Array.from(body.children).filter(el=>el.getClientRects().length).map(el=>el.getBoundingClientRect().bottom+Math.max(0,parseFloat(getComputedStyle(el).marginBottom)||0)*scale));
+              return bottom<=bottomLimit&&fr.bottom<=pr.bottom-pad+2*scale;
+            }
+            // Keep a heading with its opening paragraph, then use any remaining space.
+            const first=nodes.slice(0,2);
+            body.append(...first);
+            if(!fits()){original.prepend(...first);to.classList.remove('factory-packed-page');return;}
+            for(const p of nodes.slice(2)){
+              body.append(p);
+              if(!fits()){original.prepend(p);break;}
+            }
+            if(!original.children.length)from.remove();
+            const sheets=Array.from(dm.querySelectorAll('.sheet'));
+            sheets.forEach((p,i)=>{const n=Array.from(p.querySelectorAll('footer span')).find(el=>/^\d{2}\s*\/\s*\d{2}$/.test(el.textContent.trim()));if(n)n.textContent=String(i+1).padStart(2,'0')+' / '+String(sheets.length).padStart(2,'0');});
+          }
           function select(key){
             if(!documents[key])return;
             root.classList.remove('dm-dental-active');
             document.getElementById('dm-dental-button')?.setAttribute('aria-pressed','false');
             root.setAttribute('data-dm-workplace',key);
+            if(key==='factory')packFactoryEquipment();
             for(const [k,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(k===key));
             document.title='空間衛生社 DM｜'+settings[key].label;
             const counter=Array.from(document.querySelectorAll('body *')).find(el=>el.children.length===0&&/^全\s*\d+\s*ページ$/.test(el.textContent.trim()));
@@ -950,7 +984,7 @@ export function GET() {
         }
         if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
       };
-      cached = cached.replace('</head>', '<style id="dm-workplace-viewer">#dm-factory,#dm-office{display:none!important}html[data-dm-workplace] main[id^="dm-"],html[data-dm-workplace] .dm-document{display:none!important}html[data-dm-workplace="factory"] #dm-factory,html[data-dm-workplace="office"] #dm-office{display:block!important}.dm-workplace-button,html[data-dm-workplace] .dm-existing-industry-button,html[data-dm-workplace] #dm-dental-button{background:var(--dm-tab-inactive-bg,#fff)!important;color:var(--dm-tab-inactive-fg,#20394b)!important;border-color:var(--dm-tab-inactive-border,#cbd5df)!important;box-shadow:var(--dm-tab-inactive-shadow,none)!important}.dm-workplace-button[aria-pressed="true"]{background:var(--dm-tab-active-bg,#20394b)!important;color:var(--dm-tab-active-fg,#fff)!important;border-color:var(--dm-tab-active-border,#20394b)!important}#dm-factory .sheet,#dm-office .sheet{break-inside:avoid}</style></head>').replace('</body>', '<script>('+workplaceUi.toString()+')();</script></body>');
+      cached = cached.replace('</head>', '<style id="dm-workplace-viewer">#dm-factory,#dm-office{display:none!important}html[data-dm-workplace] main[id^="dm-"],html[data-dm-workplace] .dm-document{display:none!important}html[data-dm-workplace="factory"] #dm-factory,html[data-dm-workplace="office"] #dm-office{display:block!important}.dm-workplace-button,html[data-dm-workplace] .dm-existing-industry-button,html[data-dm-workplace] #dm-dental-button{background:var(--dm-tab-inactive-bg,#fff)!important;color:var(--dm-tab-inactive-fg,#20394b)!important;border-color:var(--dm-tab-inactive-border,#cbd5df)!important;box-shadow:var(--dm-tab-inactive-shadow,none)!important}.dm-workplace-button[aria-pressed="true"]{background:var(--dm-tab-active-bg,#20394b)!important;color:var(--dm-tab-active-fg,#fff)!important;border-color:var(--dm-tab-active-border,#20394b)!important}#dm-factory .sheet,#dm-office .sheet{break-inside:avoid}#dm-factory .factory-packed-page .content{flex:0 0 auto!important;min-height:0!important}#dm-factory .factory-packed-page footer{flex-shrink:0!important;margin-top:auto}</style></head>').replace('</body>', '<script>('+workplaceUi.toString()+')();</script></body>');
       // Repage only the hotel DM; keep the original image and text styles.
       const hotelPaginationUi = function hotelPagination(){
   function init(){
