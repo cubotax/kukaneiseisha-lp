@@ -924,21 +924,24 @@ export function GET() {
           }
           function packWorkplace(key){
             const dm=documents[key],s=settings[key];
-            if(!dm||dm.dataset.workplacePacked==='done'||dm.dataset.workplacePacking==='yes')return;
+            if(!dm||dm.dataset.workplacePacking==='yes')return;
             const health=Array.from(dm.querySelectorAll('h2,h3')).find(el=>norm(el.textContent)===norm(s.healthHeading));
-            const start=health?.closest('.sheet');
             const sheets=Array.from(dm.querySelectorAll('.sheet'));
-            const final=sheets.find(p=>p.classList.contains('dm-last-page'))||sheets[sheets.length-1];
-            const i=sheets.indexOf(start),j=sheets.indexOf(final);
-            if(i<0||j<=i||!start.getBoundingClientRect().height)return;
-            // All middle pages are one continuous flow, up to the dedicated closing/CTA.
-            const original=sheets.slice(i,j);
-            const bodies=original.map(page=>page.querySelector('.content'));
-            const footer=start.querySelector('footer');
-            if(!footer||bodies.some(body=>!body)||original.some(p=>p.parentElement!==start.parentElement))return;
-            const blocks=bodies.flatMap(body=>Array.from(body.children));
+            const start=health?.closest('.sheet'),i=sheets.indexOf(start);
+            if(i<0||!start.getBoundingClientRect().height)return;
+            const original=sheets.slice(i),last=original[original.length-1];
+            const bodies=original.map(p=>p.querySelector('.content'));
+            const closingFooter=last.querySelector('footer');
+            const normalFooter=dm.querySelector('.sheet footer');
+            if(!normalFooter||!closingFooter||bodies.some(x=>!x)||original.some(p=>p.parentElement!==start.parentElement))return;
+            const snapshots=bodies.map(body=>Array.from(body.children)),blocks=snapshots.flat();
             if(!blocks.length)return;
-            for(const img of blocks.flatMap(el=>[...(el.matches('img')?[el]:[]),...el.querySelectorAll('img')])){
+            if(!blocks.some(el=>el.dataset.workplaceClosing==='yes')){
+              snapshots[snapshots.length-1].forEach(el=>el.dataset.workplaceClosing='yes');
+            }
+            const isClosing=el=>el.dataset.workplaceClosing==='yes';
+            const images=blocks.flatMap(el=>[...(el.matches('img')?[el]:[]),...el.querySelectorAll('img')]);
+            for(const img of images){
               img.loading='eager';
               if(!img.complete&&!img.dataset.workplaceLoad){
                 img.dataset.workplaceLoad='yes';
@@ -946,55 +949,66 @@ export function GET() {
                 img.addEventListener('load',again,{once:true});img.addEventListener('error',again,{once:true});
               }
             }
+            if(images.some(img=>!img.complete))return;
+            if(dm.dataset.workplacePacked==='done')return;
             const groups=[];
             for(let n=0;n<blocks.length;n++){
-              const el=blocks[n];
+              const el=blocks[n],t=norm(el.textContent);
+              if(isClosing(el)&&t.startsWith('本DMをご覧いただいた')){
+                const group=[el];
+                while(n+1<blocks.length&&!blocks[n+1].matches('h2,h3,h4,.dm-application-gap'))group.push(blocks[++n]);
+                groups.push(group);continue;
+              }
+              if(el.matches('.dm-application-gap')&&n+1<blocks.length){
+                const group=[el,blocks[++n]];
+                if(n+1<blocks.length)group.push(blocks[++n]);
+                groups.push(group);continue;
+              }
               if(el.matches('h2,h3,h4')&&n+1<blocks.length){
                 const group=[el];
                 while(n+1<blocks.length&&blocks[n+1].matches('h2,h3,h4'))group.push(blocks[++n]);
                 if(n+1<blocks.length)group.push(blocks[++n]);
                 groups.push(group);
+              }else if(el.matches('.dm-line-contact')&&n+1<blocks.length&&blocks[n+1].matches('.dm-application-limit')){
+                groups.push([el,blocks[++n]]);
               }else groups.push([el]);
             }
-            const pageHeight=start.offsetHeight;
             const makePage=()=>{
-              const p=start.cloneNode(false),body=bodies[0].cloneNode(false),foot=footer.cloneNode(true);
-              p.removeAttribute('id');body.removeAttribute('id');foot.removeAttribute('id');
+              const p=start.cloneNode(false),body=bodies[0].cloneNode(false);
+              p.removeAttribute('id');body.removeAttribute('id');
+              p.classList.remove('dm-last-page','dm-compact-closing','dm-contact-blank-line');
               p.classList.add('workplace-packed-page');
-              body.style.setProperty('flex','0 0 auto','important');
-              body.style.setProperty('min-height','0','important');
-              foot.style.setProperty('flex-shrink','0','important');
-              p.append(body,foot);
-              return {p,body,foot};
+              for(const [prop,val] of Object.entries({'box-sizing':'border-box','height':'297mm','min-height':'297mm','max-height':'297mm'}))p.style.setProperty(prop,val,'important');
+              body.style.setProperty('flex','0 0 auto','important');body.style.setProperty('min-height','0','important');
+              p.append(body);
+              return {p,body,foot:null};
             };
-            const test=makePage();
-            test.p.setAttribute('aria-hidden','true');
-            test.p.style.setProperty('visibility','hidden','important');
-            test.p.style.setProperty('height',pageHeight+'px','important');
-            test.p.style.setProperty('min-height',pageHeight+'px','important');
-            test.p.style.setProperty('max-height',pageHeight+'px','important');
-            test.p.style.setProperty('box-sizing','border-box','important');
-            start.before(test.p);
-            const planned=[];
-            dm.dataset.workplacePacking='yes';
-            function fits(){
-              const pr=test.p.getBoundingClientRect(),fr=test.foot.getBoundingClientRect();
+            function mode(page,items,isFinal){
+              const compact=items.some(isClosing)||isFinal;
+              page.p.classList.toggle('dm-last-page',compact);
+              page.p.classList.toggle('dm-compact-closing',compact);
+              page.foot?.remove();
+              const foot=(isFinal?closingFooter:normalFooter).cloneNode(true);
+              foot.removeAttribute('id');foot.style.setProperty('flex-shrink','0','important');
+              if(!isFinal)foot.style.setProperty('margin-top','auto','important');
+              page.p.append(foot);page.foot=foot;
+            }
+            function fits(page){
+              const pr=page.p.getBoundingClientRect(),fr=page.foot.getBoundingClientRect();
               if(!pr.height||!fr.height)return false;
-              const scale=pr.height/(test.p.offsetHeight||pr.height);
-              const pad=(parseFloat(getComputedStyle(test.p).paddingBottom)||0)*scale;
-              const reserve=16*scale;
-              const limit=pr.top+pageHeight*scale-pad-fr.height-reserve;
-              const visible=Array.from(test.body.querySelectorAll('*')).filter(el=>el.getClientRects().length);
-              const bottom=Math.max(test.body.getBoundingClientRect().bottom,...visible.map(el=>el.getBoundingClientRect().bottom+Math.max(0,parseFloat(getComputedStyle(el).marginBottom)||0)*scale));
-              return bottom<=Math.min(limit,fr.top-reserve);
+              const scale=pr.height/(page.p.offsetHeight||pr.height);
+              const pad=(parseFloat(getComputedStyle(page.p).paddingBottom)||0)*scale;
+              const visible=Array.from(page.body.querySelectorAll('*')).filter(el=>el.getClientRects().length);
+              const bottom=Math.max(page.body.getBoundingClientRect().bottom,...visible.map(el=>el.getBoundingClientRect().bottom+Math.max(0,parseFloat(getComputedStyle(el).marginBottom)||0)*scale));
+              const limit=pr.bottom-pad-fr.height-12*scale;
+              return bottom<=limit&&page.body.getBoundingClientRect().bottom<=fr.top+2*scale&&fr.bottom<=pr.bottom-pad+2*scale;
             }
             function measureCopy(el){
               const clone=el.cloneNode(true);
               const originals=[...(el.matches('img')?[el]:[]),...el.querySelectorAll('img')];
-              const images=[...(clone.matches('img')?[clone]:[]),...clone.querySelectorAll('img')];
-              images.forEach((img,n)=>{
-                img.loading='eager';
-                const src=originals[n];
+              const copies=[...(clone.matches('img')?[clone]:[]),...clone.querySelectorAll('img')];
+              copies.forEach((img,n)=>{
+                const src=originals[n];img.loading='eager';
                 if(src?.offsetWidth&&src?.offsetHeight){
                   img.style.setProperty('width',src.offsetWidth+'px','important');
                   img.style.setProperty('height',src.offsetHeight+'px','important');
@@ -1002,34 +1016,53 @@ export function GET() {
               });
               return clone;
             }
+            const test=makePage();
+            test.p.setAttribute('aria-hidden','true');test.p.style.setProperty('visibility','hidden','important');
+            start.before(test.p);
+            const planned=[],created=[];
+            dm.dataset.workplacePacking='yes';
+            let committed=false;
             try{
               let current=[];
-              for(const group of groups){
+              for(let n=0;n<groups.length;n++){
+                const group=groups[n],isFinal=n===groups.length-1;
                 let copies=group.map(measureCopy);
-                test.body.append(...copies);
-                if(!fits()){
+                test.body.append(...copies);mode(test,[...current,...group],isFinal);
+                if(!fits(test)){
                   copies.forEach(el=>el.remove());
                   if(!current.length)return;
                   planned.push(current);current=[];
-                  copies=group.map(measureCopy);
-                  test.body.replaceChildren(...copies);
-                  if(!fits())return;
+                  copies=group.map(measureCopy);test.body.replaceChildren(...copies);mode(test,group,isFinal);
+                  if(!fits(test))return;
                 }
                 current.push(...group);
               }
               if(current.length)planned.push(current);
               if(!planned.length||planned.length>original.length)return;
-              const replacements=planned.map(group=>{
-                const page=makePage();
-                page.body.append(...group);
-                return page.p;
-              });
-              start.before(...replacements);
-              original.forEach(p=>p.remove());
+              for(let n=0;n<planned.length;n++){
+                const group=planned[n],page=makePage();
+                page.body.append(...group);mode(page,group,n===planned.length-1);
+                start.before(page.p);created.push(page.p);
+                if(!fits(page))return;
+              }
+              original.forEach(p=>p.remove());committed=true;
               dm.dataset.workplacePacked='done';
-              const all=Array.from(dm.querySelectorAll('.sheet'));
-              all.forEach((p,n)=>{const number=Array.from(p.querySelectorAll('footer span')).find(el=>/^\d{2}\s*\/\s*\d{2}$/.test(el.textContent.trim()));if(number)number.textContent=String(n+1).padStart(2,'0')+' / '+String(all.length).padStart(2,'0');});
-            }finally{test.p.remove();delete dm.dataset.workplacePacking;}
+            }finally{
+              if(!committed){snapshots.forEach((nodes,n)=>bodies[n].replaceChildren(...nodes));created.forEach(p=>p.remove());}
+              test.p.remove();delete dm.dataset.workplacePacking;
+            }
+          }
+          function numberWorkplace(key){
+            const dm=documents[key];if(!dm)return;
+            const pages=Array.from(dm.querySelectorAll('.sheet'));
+            pages.forEach((p,n)=>{
+              const number=Array.from(p.querySelectorAll('footer span')).find(el=>/^\d{2}\s*\/\s*\d{2}$/.test(el.textContent.trim()));
+              if(number)number.textContent=String(n+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0');
+            });
+            if(root.getAttribute('data-dm-workplace')===key){
+              const counter=Array.from(document.querySelectorAll('body *')).find(el=>el.children.length===0&&/^全\s*\d+\s*ページ$/.test(el.textContent.trim()));
+              if(counter)counter.textContent='全'+pages.length+'ページ';
+            }
           }
           function select(key){
             if(!documents[key])return;
@@ -1038,6 +1071,8 @@ export function GET() {
             root.setAttribute('data-dm-workplace',key);
             for(const [k,b] of Object.entries(buttons)){const on=k===key;b.style.setProperty('background',on?'#20394b':'#fff','important');b.style.setProperty('color',on?'#fff':'#20394b','important');b.style.setProperty('border-color',on?'#20394b':'#aab6c1','important');}
             packWorkplace(key);
+            numberWorkplace(key);
+            requestAnimationFrame(()=>numberWorkplace(key));
             for(const [k,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(k===key));
             document.title='空間衛生社 DM｜'+settings[key].label;
             const counter=Array.from(document.querySelectorAll('body *')).find(el=>el.children.length===0&&/^全\s*\d+\s*ページ$/.test(el.textContent.trim()));
@@ -1053,7 +1088,7 @@ export function GET() {
           },true);
           window.addEventListener('hashchange',()=>requestAnimationFrame(sync));
           if(document.fonts)document.fonts.ready.then(()=>{const key=root.getAttribute('data-dm-workplace');if(documents[key]){delete documents[key].dataset.workplacePacked;select(key);}});
-          window.addEventListener('beforeprint',sync);
+          window.addEventListener('beforeprint',()=>{const key=root.getAttribute('data-dm-workplace');if(documents[key]){delete documents[key].dataset.workplacePacked;select(key);numberWorkplace(key);}});
           sync();
         }
         if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
