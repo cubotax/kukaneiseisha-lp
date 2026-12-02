@@ -922,7 +922,7 @@ export function GET() {
           const root=document.documentElement;
           function clear(){
             root.removeAttribute('data-dm-workplace');
-            for(const b of Object.values(buttons))b.setAttribute('aria-pressed','false');
+            for(const b of Object.values(buttons)){b.setAttribute('aria-pressed','false');b.style.setProperty('background','#fff','important');b.style.setProperty('color','#20394b','important');b.style.setProperty('border-color','#aab6c1','important');}
           }
           function packWorkplace(key){
             const dm=documents[key],s=settings[key];
@@ -1010,6 +1010,7 @@ export function GET() {
             root.classList.remove('dm-dental-active');
             document.getElementById('dm-dental-button')?.setAttribute('aria-pressed','false');
             root.setAttribute('data-dm-workplace',key);
+            for(const [k,b] of Object.entries(buttons)){const on=k===key;b.style.setProperty('background',on?'#20394b':'#fff','important');b.style.setProperty('color',on?'#fff':'#20394b','important');b.style.setProperty('border-color',on?'#20394b':'#aab6c1','important');}
             packWorkplace(key);
             for(const [k,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(k===key));
             document.title='空間衛生社 DM｜'+settings[key].label;
@@ -1030,7 +1031,7 @@ export function GET() {
         }
         if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
       };
-      cached = cached.replace('</head>', '<style id="dm-workplace-viewer">#dm-factory,#dm-office{display:none!important}html[data-dm-workplace] main[id^="dm-"],html[data-dm-workplace] .dm-document{display:none!important}html[data-dm-workplace="factory"] #dm-factory,html[data-dm-workplace="office"] #dm-office{display:block!important}.dm-workplace-button,html[data-dm-workplace] .dm-existing-industry-button,html[data-dm-workplace] #dm-dental-button{background:var(--dm-tab-inactive-bg,#fff)!important;color:var(--dm-tab-inactive-fg,#20394b)!important;border-color:var(--dm-tab-inactive-border,#cbd5df)!important;box-shadow:var(--dm-tab-inactive-shadow,none)!important}.dm-workplace-button[aria-pressed="true"]{background:var(--dm-tab-active-bg,#20394b)!important;color:var(--dm-tab-active-fg,#fff)!important;border-color:var(--dm-tab-active-border,#20394b)!important}#dm-factory .sheet,#dm-office .sheet{break-inside:avoid}#dm-factory .workplace-packed-page .content,#dm-office .workplace-packed-page .content{flex:0 0 auto!important;min-height:0!important}#dm-factory .workplace-packed-page footer,#dm-office .workplace-packed-page footer{flex-shrink:0!important;margin-top:auto}</style></head>').replace('</body>', '<script>('+workplaceUi.toString()+')();</script></body>');
+      cached = cached.replace('</head>', '<style id="dm-workplace-viewer">#dm-factory,#dm-office{display:none!important}html[data-dm-workplace] main[id^="dm-"],html[data-dm-workplace] .dm-document{display:none!important}html[data-dm-workplace="factory"] #dm-factory,html[data-dm-workplace="office"] #dm-office{display:block!important}.dm-workplace-button,html[data-dm-workplace] .dm-existing-industry-button,html[data-dm-workplace] #dm-dental-button{background:var(--dm-tab-inactive-bg,#fff)!important;color:var(--dm-tab-inactive-fg,#20394b)!important;border-color:var(--dm-tab-inactive-border,#cbd5df)!important;box-shadow:var(--dm-tab-inactive-shadow,none)!important}html #dm-factory-button,html #dm-office-button{background:#fff!important;color:#20394b!important;border-color:#aab6c1!important;box-shadow:none!important}html[data-dm-workplace="factory"] #dm-factory-button,html[data-dm-workplace="office"] #dm-office-button{background:#20394b!important;color:#fff!important;border-color:#20394b!important;box-shadow:none!important}#dm-factory .sheet,#dm-office .sheet{break-inside:avoid}#dm-factory .workplace-packed-page .content,#dm-office .workplace-packed-page .content{flex:0 0 auto!important;min-height:0!important}#dm-factory .workplace-packed-page footer,#dm-office .workplace-packed-page footer{flex-shrink:0!important;margin-top:auto}</style></head>').replace('</body>', '<script>('+workplaceUi.toString()+')();</script></body>');
       // Repage only the hotel DM; keep the original image and text styles.
       const hotelPaginationUi = function hotelPagination(){
   function init(){
