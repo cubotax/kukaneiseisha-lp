@@ -950,28 +950,33 @@ export function GET() {
             }
             if(images.some(img=>!img.complete))return;
             if(dm.dataset.workplacePacked==='done')return;
+            const applicationIndex=blocks.findIndex(el=>el.matches('h2,h3,h4')&&norm(el.textContent)==='無料点検・お見積もりのお申し込み方法');
+            if(applicationIndex<0)return;
+            const applicationStart=applicationIndex>0&&blocks[applicationIndex-1].matches('.dm-application-gap')?applicationIndex-1:applicationIndex;
+            const applicationBlocks=blocks.slice(applicationStart);
             const groups=[];
-            for(let n=0;n<blocks.length;n++){
+            for(let n=0;n<applicationStart;n++){
               const el=blocks[n],t=norm(el.textContent);
               if(isClosing(el)&&t.startsWith('本DMをご覧いただいた')){
                 const group=[el];
-                while(n+1<blocks.length&&!blocks[n+1].matches('h2,h3,h4,.dm-application-gap'))group.push(blocks[++n]);
+                while(n+1<applicationStart&&!blocks[n+1].matches('h2,h3,h4,.dm-application-gap'))group.push(blocks[++n]);
                 groups.push(group);continue;
               }
-              if(el.matches('.dm-application-gap')&&n+1<blocks.length){
+              if(el.matches('.dm-application-gap')&&n+1<applicationStart){
                 const group=[el,blocks[++n]];
-                if(n+1<blocks.length)group.push(blocks[++n]);
+                if(n+1<applicationStart)group.push(blocks[++n]);
                 groups.push(group);continue;
               }
-              if(el.matches('h2,h3,h4')&&n+1<blocks.length){
+              if(el.matches('h2,h3,h4')&&n+1<applicationStart){
                 const group=[el];
-                while(n+1<blocks.length&&blocks[n+1].matches('h2,h3,h4'))group.push(blocks[++n]);
-                if(n+1<blocks.length)group.push(blocks[++n]);
+                while(n+1<applicationStart&&blocks[n+1].matches('h2,h3,h4'))group.push(blocks[++n]);
+                if(n+1<applicationStart)group.push(blocks[++n]);
                 groups.push(group);
-              }else if(el.matches('.dm-line-contact')&&n+1<blocks.length&&blocks[n+1].matches('.dm-application-limit')){
+              }else if(el.matches('.dm-line-contact')&&n+1<applicationStart&&blocks[n+1].matches('.dm-application-limit')){
                 groups.push([el,blocks[++n]]);
               }else groups.push([el]);
             }
+            groups.push(applicationBlocks);
             const makePage=()=>{
               const p=start.cloneNode(false),body=bodies[0].cloneNode(false);
               p.removeAttribute('id');body.removeAttribute('id');
@@ -983,7 +988,8 @@ export function GET() {
               return {p,body,foot:null};
             };
             function mode(page,items,isFinal){
-              const compact=items.some(isClosing)||isFinal;
+              const compact=isFinal;
+              page.p.classList.toggle('workplace-application-page',isFinal);
               page.p.classList.toggle('dm-last-page',compact);
               page.p.classList.toggle('dm-compact-closing',compact);
               page.foot?.remove();
@@ -1025,6 +1031,9 @@ export function GET() {
               let current=[];
               for(let n=0;n<groups.length;n++){
                 const group=groups[n],isFinal=n===groups.length-1;
+                if(isFinal&&current.length){
+                  planned.push(current);current=[];test.body.replaceChildren();
+                }
                 let copies=group.map(measureCopy);
                 test.body.append(...copies);mode(test,[...current,...group],isFinal);
                 if(!fits(test)){
@@ -1037,7 +1046,7 @@ export function GET() {
                 current.push(...group);
               }
               if(current.length)planned.push(current);
-              if(!planned.length||planned.length>original.length)return;
+              if(!planned.length)return;
               for(let n=0;n<planned.length;n++){
                 const group=planned[n],page=makePage();
                 page.body.append(...group);mode(page,group,n===planned.length-1);
@@ -1092,7 +1101,7 @@ export function GET() {
         }
         if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
       };
-      cached = cached.replace('</head>', '<style id="dm-workplace-viewer">#dm-factory,#dm-office{display:none!important}html[data-dm-workplace] main[id^="dm-"],html[data-dm-workplace] .dm-document{display:none!important}html[data-dm-workplace="factory"] #dm-factory,html[data-dm-workplace="office"] #dm-office{display:block!important}.dm-workplace-button,html[data-dm-workplace] .dm-existing-industry-button,html[data-dm-workplace] #dm-dental-button{background:var(--dm-tab-inactive-bg,#fff)!important;color:var(--dm-tab-inactive-fg,#20394b)!important;border-color:var(--dm-tab-inactive-border,#cbd5df)!important;box-shadow:var(--dm-tab-inactive-shadow,none)!important}html #dm-factory-button,html #dm-office-button{background:#fff!important;color:#20394b!important;border-color:#aab6c1!important;box-shadow:none!important}html[data-dm-workplace="factory"] #dm-factory-button,html[data-dm-workplace="office"] #dm-office-button{background:#20394b!important;color:#fff!important;border-color:#20394b!important;box-shadow:none!important}#dm-factory .sheet,#dm-office .sheet{break-inside:avoid}#dm-factory .workplace-packed-page .content,#dm-office .workplace-packed-page .content{flex:0 0 auto!important;min-height:0!important}#dm-factory .workplace-packed-page footer,#dm-office .workplace-packed-page footer{flex-shrink:0!important;margin-top:auto}</style></head>').replace('</body>', '<script>('+workplaceUi.toString()+')();</script></body>');
+      cached = cached.replace('</head>', '<style id="dm-workplace-viewer">#dm-factory,#dm-office{display:none!important}html[data-dm-workplace] main[id^="dm-"],html[data-dm-workplace] .dm-document{display:none!important}html[data-dm-workplace="factory"] #dm-factory,html[data-dm-workplace="office"] #dm-office{display:block!important}.dm-workplace-button,html[data-dm-workplace] .dm-existing-industry-button,html[data-dm-workplace] #dm-dental-button{background:var(--dm-tab-inactive-bg,#fff)!important;color:var(--dm-tab-inactive-fg,#20394b)!important;border-color:var(--dm-tab-inactive-border,#cbd5df)!important;box-shadow:var(--dm-tab-inactive-shadow,none)!important}html #dm-factory-button,html #dm-office-button{background:#fff!important;color:#20394b!important;border-color:#aab6c1!important;box-shadow:none!important}html[data-dm-workplace="factory"] #dm-factory-button,html[data-dm-workplace="office"] #dm-office-button{background:#20394b!important;color:#fff!important;border-color:#20394b!important;box-shadow:none!important}#dm-factory .sheet,#dm-office .sheet{break-inside:avoid}#dm-factory .workplace-packed-page .content,#dm-office .workplace-packed-page .content{flex:0 0 auto!important;min-height:0!important}#dm-factory .workplace-packed-page footer,#dm-office .workplace-packed-page footer{flex-shrink:0!important;margin-top:auto}#dm-factory .workplace-application-page .dm-application-gap,#dm-office .workplace-application-page .dm-application-gap{display:none!important;height:0!important;min-height:0!important}#dm-factory .workplace-packed-page:not(.workplace-application-page) .content>p,#dm-office .workplace-packed-page:not(.workplace-application-page) .content>p{margin-bottom:3mm!important}</style></head>').replace('</body>', '<script>('+workplaceUi.toString()+')();</script></body>');
       // Repage only the hotel DM; keep the original image and text styles.
       const hotelPaginationUi = function hotelPagination(){
   function init(){
