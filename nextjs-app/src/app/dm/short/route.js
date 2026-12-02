@@ -733,15 +733,25 @@ export function GET() {
                 '作業場の整理・整頓・清掃はもちろんのこと、製品への異物混入対策や設備の維持管理にも気を配られているのではないでしょうか。'
               ],
               staff:'工場の設備管理や清掃を担当される皆様は、日々、清潔で働きやすい作業環境の維持に取り組まれていることと思います。',
-              healthHeading:'エアコン内部の汚れが、作業環境や設備に及ぼす影響とは？',
+              healthHeading:'エアコン内部のカビや汚れが、健康に及ぼす影響とは？',
               health:[
-                '電子部品の組み立てや縫製などの作業現場では、製品へのホコリや繊維くずなどの付着を防ぐため、空気環境にも配慮が必要です。',
-                '送風ファンに汚れが蓄積すると、風とともにホコリが飛散したり、嫌なニオイが発生したりする原因にもなります。',
-                '世界保健機関（WHO）では、湿気やカビのある室内環境と、呼吸器症状・アレルギー・喘息との関連が報告されています。もちろん、エアコン内部にカビがあっても、必ず健康被害が起きるわけではありません。',
-                '従業員の皆様が長時間働く場所だからこそ、エアコン内部の衛生状態にも気を配りたいものです。',
-                'また、長年洗浄せずに使用していると、ドレンパンや排水経路に汚れが蓄積し、水漏れや異常停止につながることがあります。製品や設備の上に水が滴り落ちる前に、定期的な点検と必要に応じた洗浄が大切です。',
-                '熱交換器の汚れによる冷暖房効率の低下は、余計な電気代がかかる原因にもなります。',
-                '衛生管理だけでなく、突発的な設備トラブルを減らすための予防保全という視点からも、エアコン内部の管理は欠かせません。'
+                'ここで注目したいのが、室内のカビと健康との関係です。',
+                '世界保健機関（WHO）では、湿気やカビのある室内環境と、呼吸器症状・アレルギー・喘息の悪化との関連が報告されています。',
+                '具体的な症状として挙げられるのは、せきや鼻づまり、喉の不快感、喘息の悪化などです。',
+                'さらに、製品評価技術基盤機構（NITE）も、エアコン内部に繁殖したカビが、運転時に室内空気の汚染源になり得ると指摘しています。',
+                'もちろん、エアコン内部にカビがあるからといって、必ず健康被害が起きるわけではありません。',
+                'しかし、工場は従業員の皆様が一日の多くの時間を過ごす職場です。',
+                'エアコンからの嫌なニオイや空気中の汚れにも気を配り、従業員の皆様が快適に働ける環境を整えることも大切ではないでしょうか。'
+              ],
+              equipmentHeading:'エアコン内部の汚れによる影響は、衛生面だけではありません。',
+              equipment:[
+                '電子部品の組み立てや縫製などの作業現場では、製品へのホコリや異物の付着を防ぐため、日々、さまざまな対策を講じられていることと思います。',
+                'しかし、エアコン内部にホコリや繊維くずなどが蓄積していると、運転時に風とともに室内へ飛散する原因にもなります。',
+                'また、衛生面だけでなく、空調設備そのものの維持管理にも注意が必要です。',
+                '長年洗浄せずに使用していると、ドレンパンに汚れが詰まり、排水できなくなった水がエアコンから流れ落ちてくることもあります。',
+                '製品や製造設備を扱う工場では、こうした突然の水漏れや空調設備の異常停止も、できる限り避けたいものです。',
+                'さらに、熱交換器の汚れによる空調効率の低下は、余計な電気代がかかる原因にもなります。',
+                '衛生管理や製品の品質管理に加え、設備の予防保全という視点からも、定期的にエアコン内部の状態を確認し、必要に応じて洗浄することが大切です。'
               ],
               schedule:'生産ラインや作業場の稼働状況に配慮し、休日や操業時間外の洗浄も可能です。',
               report:'実際の汚れに応じて洗浄計画を立てることで、無駄な費用を抑えながら、空調設備の維持管理にも役立てられます。',
@@ -791,6 +801,43 @@ export function GET() {
             let node=health.nextSibling;
             while(node&&node!==experience){const next=node.nextSibling;node.remove();node=next;}
             for(const copy of s.health){const p=document.createElement('p');p.textContent=copy;experience.before(p);}
+            if(key==='factory'&&s.equipment){
+              const original=health.closest('.sheet');
+              const content=health.parentElement;
+              const footer=original?.querySelector('footer');
+              if(!original||!footer||!content)continue;
+              const page=original.cloneNode(false);
+              page.removeAttribute('id');
+              const body=content.cloneNode(false);
+              body.removeAttribute('id');
+              const title=health.cloneNode(false);
+              title.textContent=s.equipmentHeading;
+              body.append(title);
+              for(let i=0;i<s.equipment.length;i++){
+                const p=document.createElement('p');
+                if(i===s.equipment.length-1){
+                  const strong=document.createElement('strong');strong.textContent=s.equipment[i];p.append(strong);
+                }else p.textContent=s.equipment[i];
+                body.append(p);
+              }
+              const experiencePage=original.cloneNode(false);
+              experiencePage.removeAttribute('id');
+              const experienceBody=content.cloneNode(false);
+              experienceBody.removeAttribute('id');
+              let moving=experience;
+              while(moving){const next=moving.nextSibling;experienceBody.append(moving);moving=next;}
+              page.append(body,footer.cloneNode(true));
+              experiencePage.append(experienceBody,footer.cloneNode(true));
+              original.after(page,experiencePage);
+              // The first two scheduling paragraphs belong with the experience section.
+              const nextSheet=experiencePage.nextElementSibling;
+              if(nextSheet){
+                for(const p of Array.from(nextSheet.querySelectorAll('p'))){
+                  const t=norm(p.textContent);
+                  if(t.startsWith('患者様の療養や診療業務に配慮し')||t.startsWith('また、多数のエアコンを一度に洗浄することが難しい場合には'))experienceBody.append(p);
+                }
+              }
+            }
             for(const p of dm.querySelectorAll('p')){
               const t=norm(p.textContent);
               if(t.startsWith('病院の職員の皆様は、日々、'))p.textContent=s.staff;
