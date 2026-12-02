@@ -716,6 +716,139 @@ export function GET() {
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 };
       cached = cached.replace('</head>', '<style id="dm-dental-viewer">#dm-dental{display:none!important}html.dm-dental-active .dm-document:not(#dm-dental),html.dm-dental-active main[id^="dm-"]:not(#dm-dental){display:none!important}html.dm-dental-active #dm-dental{display:block!important}#dm-dental-button,html.dm-dental-active .dm-existing-industry-button{background:var(--dm-tab-inactive-bg,#fff)!important;color:var(--dm-tab-inactive-fg,#20394b)!important;border-color:var(--dm-tab-inactive-border,#cbd5df)!important;box-shadow:var(--dm-tab-inactive-shadow,none)!important}html.dm-dental-active #dm-dental-button{background:var(--dm-tab-active-bg,#20394b)!important;color:var(--dm-tab-active-fg,#fff)!important;border-color:var(--dm-tab-active-border,#20394b)!important;box-shadow:var(--dm-tab-active-shadow,none)!important}#dm-dental .sheet{break-inside:avoid}</style></head>').replace('</body>', '<script>('+dentalUi.toString()+')();</script></body>');
+      // Factory and office editions: reuse the approved seven-sheet hospital template,
+      // retaining shared photos, offers, reports and application details.
+      const workplaceUi = function workplaceViewer(){
+        function init(){
+          const source=document.getElementById('dm-hospital');
+          const hospitalButton=Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='中小規模病院');
+          if(!source||!hospitalButton||document.getElementById('dm-factory'))return;
+          const norm=s=>(s||'').replace(/\s+/g,'').trim();
+          const settings={
+            factory:{
+              label:'工場',address:'工場内',heading:'安定した生産と<br>働きやすい環境のために、<br>見えない場所の衛生管理まで。',
+              kicker:'工場の空調設備管理についてのご提案',
+              intro:[
+                '工場では、日々の生産活動を安定して続けるため、設備の維持管理や従業員の皆様が働く環境の整備に取り組まれていることと思います。',
+                '製造現場では、工程によって粉じんや油分などが発生することもあり、空調設備の汚れにも気を配る必要があります。'
+              ],
+              staff:'工場の設備管理や清掃を担当される皆様は、日々、安全で働きやすい環境づくりに取り組まれていることと思います。',
+              healthHeading:'エアコン内部の汚れと、作業環境・空調効率への影響',
+              health:[
+                '製造現場では、作業環境によってホコリや粉じん、油分などがエアコン内部に付着することがあります。',
+                '熱交換器や送風ファンに汚れが蓄積すると、空調効率の低下や風量不足、ニオイなどにつながる場合があります。',
+                '空調の効きが悪くなれば、従業員の皆様が働く環境にも影響する可能性があります。',
+                '設備の状態に応じて必要な洗浄を計画することが、快適な作業環境の維持や設備管理の一環として大切です。'
+              ],
+              schedule:'生産ラインの稼働状況や工場の休業日などに配慮し、休日や操業時間外の洗浄も可能です。',
+              report:'実際の汚れに応じた洗浄計画を立てることで、無駄な費用を抑えながら、作業環境の維持につなげられます。',
+              trial:'まずは代表的な1台で、洗浄品質やスタッフの対応、操業への配慮などを実感していただければと思います。',
+              closing:['私たちが大切にしているのは、ただエアコンをきれいにすることだけではなく、その先にある働きやすい作業環境づくりです。','設備管理の負担を減らし、従業員の皆様にも快適に働いていただくこと。','工場の稼働状況や設備の状態に合わせたエアコン洗浄の計画を、設備管理のご担当者様と一緒に考えていきたいと思っています。']
+            },
+            office:{
+              label:'オフィス',address:'オフィス内',heading:'毎日働くオフィスだからこそ、<br>快適な空間と、<br>見えない場所の衛生管理まで。',
+              kicker:'オフィスの衛生管理についてのご提案',
+              intro:[
+                '従業員の皆様が毎日気持ちよく働けるよう、オフィスでは日々、職場環境の整備に取り組まれていることと思います。',
+                '執務室や会議室、休憩室などの清掃はもちろん、室温や換気など、快適に過ごせる空間づくりにも気を配られているのではないでしょうか。'
+              ],
+              staff:'オフィスの管理や清掃を担当される皆様は、日々、従業員の皆様が快適に働けるよう、丁寧な清掃や衛生管理に取り組まれていることと思います。',
+              healthHeading:'エアコン内部の汚れと、働く環境への影響',
+              health:[
+                'オフィスは従業員の皆様が一日の多くの時間を過ごす場所です。',
+                'エアコンから嫌なニオイがしたり、冷暖房の効きが悪くなったりすると、快適に働ける環境の維持が難しくなることがあります。',
+                '世界保健機関（WHO）では、湿気やカビのある室内環境と、呼吸器症状・アレルギー・喘息の悪化との関連が報告されています。',
+                'もちろん、エアコン内部にカビがあるからといって、必ず健康被害が起きるわけではありません。',
+                '従業員の皆様が毎日を過ごす職場だからこそ、目に見える場所だけでなく、エアコン内部の衛生状態にも気を配りたいものです。'
+              ],
+              schedule:'執務や会議などへの影響を抑えるため、休日や業務時間外の洗浄も可能です。',
+              report:'実際の汚れに応じた洗浄計画を立てることで、無駄な費用を抑えながら、オフィスの快適さを維持できます。',
+              trial:'まずは代表的な1台で、洗浄品質やスタッフの対応、業務への配慮などを実感していただければと思います。',
+              closing:['私たちが大切にしているのは、ただエアコンをきれいにすることだけではなく、その先にある快適な職場環境づくりです。','オフィスの維持管理の負担を減らし、従業員の皆様にも気持ちよく働いていただくこと。','企業にも、そこで働く皆様にも喜んでいただける。そんなエアコン洗浄の計画を、ご担当者様と一緒に考えていきたいと思っています。']
+            }
+          };
+          const documents={},buttons={};
+          for(const [key,s] of Object.entries(settings)){
+            const dm=source.cloneNode(true);dm.id='dm-'+key;dm.setAttribute('aria-label',s.label+'向けDM');
+            const first=dm.querySelector('.sheet');
+            if(!first)continue;
+            const heading=Array.from(first.querySelectorAll('h1,h2,div,p')).find(el=>norm(el.textContent)==='患者様の健康と向き合う病院だからこそ、見えない場所の衛生管理まで。')||first.querySelector('h1');
+            const kicker=Array.from(first.querySelectorAll('p,div,span')).find(el=>norm(el.textContent)==='病院の衛生管理についてのご提案');
+            if(!heading)continue;
+            heading.innerHTML=s.heading;if(kicker)kicker.textContent=s.kicker;
+            const ps=Array.from(first.querySelectorAll('p'));
+            const start=ps.find(el=>norm(el.textContent).startsWith('新型コロナ流行以降、病院では'));
+            const second=ps.find(el=>norm(el.textContent).startsWith('日々の清掃はもちろんのこと、手指消毒や換気'));
+            if(!start||!second)continue;
+            start.textContent=s.intro[0];second.textContent=s.intro[1];
+            const health=Array.from(dm.querySelectorAll('h2,h3')).find(el=>norm(el.textContent)==='エアコン内部のカビや汚れが、健康に及ぼす影響とは？');
+            const experience=Array.from(dm.querySelectorAll('h2,h3')).find(el=>norm(el.textContent)==='エアコン洗浄で、大切なのは洗う技術だけではありません。');
+            if(!health||!experience||health.parentElement!==experience.parentElement)continue;
+            health.textContent=s.healthHeading;
+            let node=health.nextSibling;
+            while(node&&node!==experience){const next=node.nextSibling;node.remove();node=next;}
+            for(const copy of s.health){const p=document.createElement('p');p.textContent=copy;experience.before(p);}
+            for(const p of dm.querySelectorAll('p')){
+              const t=norm(p.textContent);
+              if(t.startsWith('病院の職員の皆様は、日々、'))p.textContent=s.staff;
+              else if(t.startsWith('実際に、私たちが洗浄してきた病院でも'))p.textContent='実際に、私たちが洗浄してきた施設でも、エアコン内部に想像以上の汚れが蓄積しているケースを数多く目にしてきました。';
+              else if(t.startsWith('患者様の療養や診療業務に配慮し'))p.textContent=s.schedule;
+              else if(t.startsWith('実際の汚れに応じ')&&t.includes('院内の快適さ'))p.textContent=s.report;
+              else if(t.startsWith('まずは代表的な1台で、洗浄品質'))p.textContent=s.trial;
+              else if(t.startsWith('私たちが大切にしているのは、ただエアコン'))p.textContent=s.closing[0];
+              else if(t.startsWith('病院の維持管理の負担を減らし'))p.textContent=s.closing[1];
+              else if(t.startsWith('病院にも、そこで過ごす皆様にも'))p.textContent=s.closing[2];
+            }
+            // Adapt the remaining audience-specific offer and trial wording, not the shared claims.
+            const pairs=[
+              ['「当院では定期的に洗浄しているから大丈夫」','「当社では定期的に洗浄しているから大丈夫」'],
+              ['病院様','企業様'],['院内の多くのエアコン',s.address+'の多くのエアコン'],
+              ['院内',s.address],['患者様や職員の皆様','従業員の皆様'],
+              ['患者様','従業員の皆様'],['診療への配慮','業務への配慮']
+            ];
+            const walk=document.createTreeWalker(dm,NodeFilter.SHOW_TEXT);let t;
+            while(t=walk.nextNode()){for(const [from,to] of pairs)t.nodeValue=t.nodeValue.split(from).join(to);}
+            const oldHeading=Array.from(dm.querySelectorAll('h2,h3')).find(el=>norm(el.textContent).startsWith('すでに定期的なエアコン洗浄を実施されている'));
+            if(oldHeading)oldHeading.textContent='すでに定期的なエアコン洗浄を実施されている企業様へ';
+            const pages=Array.from(dm.querySelectorAll('.sheet'));
+            pages.forEach((p,i)=>{const n=Array.from(p.querySelectorAll('footer span')).find(el=>/^\d{2}\s*\/\s*\d{2}$/.test(el.textContent.trim()));if(n)n.textContent=String(i+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0');});
+            source.parentElement.append(dm);documents[key]=dm;
+            const btn=hospitalButton.cloneNode(false);
+            for(const attr of Array.from(btn.attributes))if(attr.name!=='class'&&attr.name!=='style')btn.removeAttribute(attr.name);
+            btn.type='button';btn.id='dm-'+key+'-button';btn.textContent=s.label;btn.classList.remove('active','is-active','selected','is-selected');btn.setAttribute('aria-pressed','false');btn.classList.add('dm-workplace-button');
+            const previous=buttons.factory||document.getElementById('dm-dental-button')||hospitalButton;
+            previous.after(btn);buttons[key]=btn;
+          }
+          const root=document.documentElement;
+          function clear(){
+            root.removeAttribute('data-dm-workplace');
+            for(const b of Object.values(buttons))b.setAttribute('aria-pressed','false');
+          }
+          function select(key){
+            if(!documents[key])return;
+            root.classList.remove('dm-dental-active');
+            document.getElementById('dm-dental-button')?.setAttribute('aria-pressed','false');
+            root.setAttribute('data-dm-workplace',key);
+            for(const [k,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(k===key));
+            document.title='空間衛生社 DM｜'+settings[key].label;
+            const counter=Array.from(document.querySelectorAll('body *')).find(el=>el.children.length===0&&/^全\s*\d+\s*ページ$/.test(el.textContent.trim()));
+            if(counter)counter.textContent='全'+documents[key].querySelectorAll('.sheet').length+'ページ';
+          }
+          function sync(){const key=location.hash.slice(1);if(documents[key])select(key);else clear();}
+          document.addEventListener('click',e=>{
+            const btn=e.target.closest('button');if(!btn)return;
+            const key=Object.keys(buttons).find(k=>buttons[k]===btn);
+            if(key){e.preventDefault();e.stopImmediatePropagation();history.replaceState(null,'','#'+key);select(key);window.scrollTo(0,0);return;}
+            const map={'保育園':'hoikuen','老人ホーム':'elder','ホテル':'hotel','中小規模病院':'hospital','歯科医院':'dental'};
+            if(map[btn.textContent.trim()]&&root.hasAttribute('data-dm-workplace')){clear();history.replaceState(null,'','#'+map[btn.textContent.trim()]);}
+          },true);
+          window.addEventListener('hashchange',()=>requestAnimationFrame(sync));
+          window.addEventListener('beforeprint',sync);
+          sync();
+        }
+        if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+      };
+      cached = cached.replace('</head>', '<style id="dm-workplace-viewer">#dm-factory,#dm-office{display:none!important}html[data-dm-workplace] main[id^="dm-"],html[data-dm-workplace] .dm-document{display:none!important}html[data-dm-workplace="factory"] #dm-factory,html[data-dm-workplace="office"] #dm-office{display:block!important}.dm-workplace-button,html[data-dm-workplace] .dm-existing-industry-button,html[data-dm-workplace] #dm-dental-button{background:var(--dm-tab-inactive-bg,#fff)!important;color:var(--dm-tab-inactive-fg,#20394b)!important;border-color:var(--dm-tab-inactive-border,#cbd5df)!important;box-shadow:var(--dm-tab-inactive-shadow,none)!important}.dm-workplace-button[aria-pressed="true"]{background:var(--dm-tab-active-bg,#20394b)!important;color:var(--dm-tab-active-fg,#fff)!important;border-color:var(--dm-tab-active-border,#20394b)!important}#dm-factory .sheet,#dm-office .sheet{break-inside:avoid}</style></head>').replace('</body>', '<script>('+workplaceUi.toString()+')();</script></body>');
       // Repage only the hotel DM; keep the original image and text styles.
       const hotelPaginationUi = function hotelPagination(){
   function init(){
