@@ -927,7 +927,8 @@ export function GET() {
             if(!dm||dm.dataset.workplacePacked==='done')return;
             const health=Array.from(dm.querySelectorAll('h2,h3')).find(el=>norm(el.textContent)===norm(s.healthHeading));
             const treatment=Array.from(dm.querySelectorAll('h2,h3')).find(el=>norm(el.textContent)==='目に見える汚れだけでなく、ウイルスやカビへの対策も。');
-            const start=health?.closest('.sheet'),end=treatment?.closest('.sheet');
+            const report=Array.from(dm.querySelectorAll('h2,h3')).find(el=>norm(el.textContent)==='エアコンの衛生管理は、内部の汚れを確認することから始まります。');
+            const start=health?.closest('.sheet'),end=(key==='factory'&&report?report:treatment)?.closest('.sheet');
             if(!start||!end||!start.getBoundingClientRect().height)return;
             const original=[];
             for(let page=start;page;page=page.nextElementSibling){
@@ -977,13 +978,27 @@ export function GET() {
             try{
               let current=[];
               for(const group of groups){
-                let copies=group.map(el=>el.cloneNode(true));
+                const measureCopy=el=>{
+                  const clone=el.cloneNode(true);
+                  const originals=[...(el.matches('img')?[el]:[]),...el.querySelectorAll('img')];
+                  const images=[...(clone.matches('img')?[clone]:[]),...clone.querySelectorAll('img')];
+                  images.forEach((img,i)=>{
+                    img.loading='eager';
+                    const source=originals[i];
+                    if(source?.offsetWidth&&source?.offsetHeight){
+                      img.style.setProperty('width',source.offsetWidth+'px','important');
+                      img.style.setProperty('height',source.offsetHeight+'px','important');
+                    }
+                  });
+                  return clone;
+                };
+                let copies=group.map(measureCopy);
                 test.body.append(...copies);
                 if(!fits()){
                   copies.forEach(el=>el.remove());
                   if(!current.length)return;
                   planned.push(current);current=[];
-                  copies=group.map(el=>el.cloneNode(true));
+                  copies=group.map(measureCopy);
                   test.body.replaceChildren(...copies);
                   if(!fits())return;
                 }
