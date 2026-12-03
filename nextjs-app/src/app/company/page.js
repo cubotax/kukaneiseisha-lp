@@ -63,10 +63,10 @@ export default function CompanyPage() {
             </div>
 
             <div className={styles.companyRow}>
-              <div className={styles.companyLabel}>メール</div>
+              <div className={styles.companyLabel}>お問い合わせ</div>
               <div className={styles.companyValue}>
-                <a href="mailto:info@kukaneiseisha.com">
-                  info@kukaneiseisha.com
+                <a href="/contact">
+                  お問い合わせフォームはこちら
                 </a>
               </div>
             </div>
