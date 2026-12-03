@@ -745,8 +745,8 @@ export function GET() {
               ],
               equipmentHeading:'エアコン内部の汚れによる影響は、衛生面だけではありません。',
               equipment:[
-                '電子部品の組み立てや縫製などの作業現場では、製品へのホコリや異物の付着を防ぐため、日々、さまざまな対策を講じられていることと思います。',
-                'しかし、エアコン内部に蓄積したホコリや繊維くずは、運転時に風とともに室内へ飛散する原因にもなります。',
+                '製造現場では、製品へのホコリや異物の付着を防ぐため、日々、さまざまな対策を講じられていることと思います。',
+                'しかし、エアコン内部に蓄積したホコリなどの汚れが、運転時に風とともに室内へ飛散することもあります。',
                 '長年洗浄せずに使用していると、ドレンパンに汚れが詰まり、排水できなくなった水がエアコンから流れ落ちてくることもあります。',
                 'さらに、熱交換器の隙間に汚れが詰まると、冷暖房の効率が低下し、余計な電気代がかかる原因にもなります。',
                 '衛生管理や製品の品質管理に加え、設備の予防保全という視点からも、定期的にエアコン内部の状態を確認し、必要に応じて洗浄することが大切です。'
@@ -1031,7 +1031,8 @@ export function GET() {
               let current=[];
               for(let n=0;n<groups.length;n++){
                 const group=groups[n],isFinal=n===groups.length-1;
-                if(isFinal&&current.length){
+                const coatingBreak=key==='factory'&&group.some(el=>el.matches('h2,h3,h4')&&norm(el.textContent)==='③防カビ・抗菌コーティング');
+                if((isFinal||coatingBreak)&&current.length){
                   planned.push(current);current=[];test.body.replaceChildren();
                 }
                 let copies=group.map(measureCopy);
