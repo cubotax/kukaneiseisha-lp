@@ -970,11 +970,14 @@ export function GET() {
                     health.closest('.sheet').before(p);
                     return body;
                   };
-                  const title=document.createElement('h2');title.className='section';title.textContent='エアコン内部にはどのような汚れが蓄積するのでしょうか？';
-                  const note=document.createElement('p');note.textContent='以下は、別の施工現場で撮影した写真です。エアコン内部の主な部品と、そこに蓄積する汚れについてご紹介します。';
+                  const photoIntroText='実際に、私たちが洗浄してきた施設でも、エアコン内部に想像以上の汚れが蓄積しているケースを数多く目にしてきました。';
+                  const photoIntroMatches=Array.from(dm.querySelectorAll('p')).filter(p=>norm(p.textContent).replace(/^実際に、?/,'')===norm(photoIntroText).replace(/^実際に、?/,''));
+                  const photoIntro=photoIntroMatches[0]||document.createElement('p');
+                  photoIntroMatches.slice(1).forEach(p=>p.remove());
+                  if(norm(photoIntro.textContent)!==norm(photoIntroText))photoIntro.textContent=photoIntroText;
                   const drain=hotelDrain.cloneNode(true),fan=hotelFan.cloneNode(true),fin=hotelFin.cloneNode(true);
                   drain.classList.remove('reverse');fan.classList.add('reverse');
-                  makePhotoPage([title,note,drain,fan]);
+                  makePhotoPage([photoIntro,drain,fan]);
                   makePhotoPage([fin]);
                 }
               }
