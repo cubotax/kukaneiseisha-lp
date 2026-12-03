@@ -29,7 +29,7 @@ export function GET() {
       const approvedHtml = html.toString('utf8');
       const stickerStyle = "alt=\"エアコン内部洗浄済シール\" data-dm-image=\"asset4\" style=\"display:block;width:76mm;height:auto;max-width:100%;margin:0 auto;\"";
       // Enlarge only the hotel sticker; keep the approved encrypted document intact.
-      const withSticker = approvedHtml.replace(stickerStyle, stickerStyle.replace('76mm', '96mm'));
+      const withSticker = approvedHtml.replaceAll("私たちは、下請け業者を介さず自社で直接施工するため、", "空間衛生社では、下請け業者を介さず自社で施工するため、").replace(stickerStyle, stickerStyle.replace('76mm', '96mm'));
       const offerPattern = /(<div class="offer">[\s\S]*?<\/div>)(<p>[^<]*10％割引[^<]*<\/p>)/g;
       const offerMatches = [...withSticker.matchAll(offerPattern)];
       // Keep the document available even if a future source changes the markup.
@@ -782,7 +782,7 @@ export function GET() {
                 '長年洗浄せずに使用していると、ドレンパンに汚れが詰まり、排水できなくなった水がエアコンから流れ落ちてくることもあります。',
                 '快適な職場環境の維持だけでなく、設備の予防保全という視点からも、定期的に内部の状態を確認し、必要に応じて洗浄することが大切です。'
               ],
-              schedule:'執務や会議などへの影響をできる限り抑えるため、休日や業務時間外の洗浄も可能です。',
+              schedule:'日々の業務への影響をできる限り抑えるため、休日や業務時間外の洗浄も可能です。',
               report:'実際の汚れに応じて洗浄計画を立てることで、無駄な費用を抑えながら、オフィスの空調設備の維持管理にも役立てられます。',
               trial:'まずは代表的な1台で、洗浄品質やスタッフの対応、業務への配慮などを実感していただければと思います。',
               closing:['私たちが大切にしているのは、ただエアコンをきれいにすることだけではなく、その先にある快適な職場環境づくりです。','空調設備の維持管理の負担を減らし、従業員の皆様にも気持ちよく働いていただくこと。','オフィスの利用状況や設備の状態に合わせたエアコン洗浄の計画を、ご担当者様と一緒に考えていきたいと思っています。']
