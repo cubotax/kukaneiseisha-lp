@@ -1020,7 +1020,8 @@ export function GET() {
             if(!dm||dm.dataset.workplacePacking==='yes')return;
             const health=Array.from(dm.querySelectorAll('h2,h3')).find(el=>norm(el.textContent)===norm(s.healthHeading));
             const sheets=Array.from(dm.querySelectorAll('.sheet'));
-            const start=health?.closest('.sheet'),i=sheets.indexOf(start);
+            const regularPage=health?.closest('.sheet');
+            const start=key==='restaurant'?sheets[0]:regularPage,i=sheets.indexOf(start);
             if(i<0||!start.getBoundingClientRect().height)return;
             const original=sheets.slice(i),last=original[original.length-1];
             const bodies=original.map(p=>p.querySelector('.content'));
@@ -1071,14 +1072,19 @@ export function GET() {
               }else groups.push([el]);
             }
             groups.push(applicationBlocks);
-            const makePage=()=>{
-              const p=start.cloneNode(false),body=bodies[0].cloneNode(false);
+            const makePage=(firstPage=false)=>{
+              const opening=key==='restaurant'&&firstPage;
+              const template=key==='restaurant'&&!opening?regularPage:start;
+              const templateBody=template.querySelector('.content');
+              const p=opening?template.cloneNode(true):template.cloneNode(false);
+              const body=opening?p.querySelector('.content'):templateBody.cloneNode(false);
+              if(opening){body.replaceChildren();p.querySelector('footer')?.remove();}
               p.removeAttribute('id');body.removeAttribute('id');
               p.classList.remove('dm-last-page','dm-compact-closing','dm-contact-blank-line');
               p.classList.add('workplace-packed-page');
               for(const [prop,val] of Object.entries({'box-sizing':'border-box','height':'297mm','min-height':'297mm','max-height':'297mm'}))p.style.setProperty(prop,val,'important');
               body.style.setProperty('flex','0 0 auto','important');body.style.setProperty('min-height','0','important');
-              p.append(body);
+              if(!body.isConnected&&body.parentNode!==p)p.append(body);
               return {p,body,foot:null};
             };
             function mode(page,items,isFinal){
@@ -1115,26 +1121,32 @@ export function GET() {
               });
               return clone;
             }
-            const test=makePage();
+            let test=makePage(true);
             test.p.setAttribute('aria-hidden','true');test.p.style.setProperty('visibility','hidden','important');
             start.before(test.p);
             const planned=[],created=[];
             dm.dataset.workplacePacking='yes';
             let committed=false;
+            const resetTest=()=>{
+              if(key!=='restaurant'){test.body.replaceChildren();return;}
+              test.p.remove();test=makePage(planned.length===0);
+              test.p.setAttribute('aria-hidden','true');test.p.style.setProperty('visibility','hidden','important');
+              start.before(test.p);
+            };
             try{
               let current=[];
               for(let n=0;n<groups.length;n++){
                 const group=groups[n],isFinal=n===groups.length-1;
                 const coatingBreak=key==='factory'&&group.some(el=>el.matches('h2,h3,h4')&&norm(el.textContent)==='③防カビ・抗菌コーティング');
                 if((isFinal||coatingBreak)&&current.length){
-                  planned.push(current);current=[];test.body.replaceChildren();
+                  planned.push(current);current=[];resetTest();
                 }
                 let copies=group.map(measureCopy);
                 test.body.append(...copies);mode(test,[...current,...group],isFinal);
                 if(!fits(test)){
                   copies.forEach(el=>el.remove());
                   if(!current.length)return;
-                  planned.push(current);current=[];
+                  planned.push(current);current=[];resetTest();
                   copies=group.map(measureCopy);test.body.replaceChildren(...copies);mode(test,group,isFinal);
                   if(!fits(test))return;
                 }
@@ -1143,7 +1155,7 @@ export function GET() {
               if(current.length)planned.push(current);
               if(!planned.length)return;
               for(let n=0;n<planned.length;n++){
-                const group=planned[n],page=makePage();
+                const group=planned[n],page=makePage(n===0);
                 page.body.append(...group);mode(page,group,n===planned.length-1);
                 start.before(page.p);created.push(page.p);
                 if(!fits(page))return;
@@ -1196,7 +1208,7 @@ export function GET() {
         }
         if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
       };
-      cached = cached.replace('</head>', '<style id="dm-workplace-viewer">#dm-restaurant{display:none!important}html[data-dm-workplace="restaurant"] #dm-restaurant{display:block!important}#dm-restaurant .sheet{break-inside:avoid}#dm-restaurant .workplace-packed-page .content{flex:0 0 auto!important;min-height:0!important}#dm-restaurant .workplace-packed-page footer{flex-shrink:0!important;margin-top:auto}#dm-restaurant .workplace-application-page .dm-application-gap{display:none!important;height:0!important;min-height:0!important}#dm-restaurant .workplace-packed-page:not(.workplace-application-page) .content>p{margin-bottom:3mm!important}#dm-restaurant .restaurant-photo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5mm;align-items:start;margin:3mm 0;break-inside:avoid}#dm-restaurant .restaurant-photo.reverse{grid-template-columns:repeat(2,minmax(0,1fr))}#dm-restaurant .restaurant-photo.reverse figure{grid-column:2;grid-row:1}#dm-restaurant .restaurant-photo.reverse>div{grid-column:1;grid-row:1}#dm-restaurant .restaurant-photo figure{margin:0}#dm-restaurant .restaurant-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}#dm-restaurant .restaurant-rotated{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden}#dm-restaurant .restaurant-rotated img{position:absolute;width:75%;height:133.3333%;left:12.5%;top:-16.6667%;aspect-ratio:auto;object-fit:contain;transform:rotate(90deg)}#dm-restaurant .restaurant-photo h3{font-size:var(--restaurant-photo-copy-size,inherit)!important;line-height:var(--restaurant-photo-copy-line,1.55)!important;margin:0 0 1.5mm;color:var(--navy)}#dm-restaurant .restaurant-photo p{font-size:var(--restaurant-photo-copy-size,inherit)!important;line-height:var(--restaurant-photo-copy-line,1.55)!important;margin:0}#dm-restaurant .restaurant-energy{border:1px solid var(--line);padding:4mm 6mm;margin:4mm 0;break-inside:avoid}#dm-restaurant .restaurant-energy h3,#dm-restaurant .restaurant-energy-label,#dm-restaurant .restaurant-energy-big{text-align:center;color:var(--navy)}#dm-restaurant .restaurant-energy h3{font-size:13pt;margin:0 0 2mm}#dm-restaurant .restaurant-energy-label{font-size:11pt}#dm-restaurant .restaurant-energy-big{font-size:36pt;line-height:1.2;font-weight:700;margin:1mm 0 3mm}#dm-restaurant .restaurant-bar-label{display:flex;justify-content:space-between;font-size:10pt;margin:2mm 0 1mm}#dm-restaurant .restaurant-bar{height:7mm;border-radius:1mm;overflow:hidden}#dm-restaurant .restaurant-bar.before{background:#a0adba}#dm-restaurant .restaurant-bar.after{display:flex;background:#e4edf5}#dm-restaurant .restaurant-bar.after span{width:73%;background:#2068a2}#dm-restaurant .restaurant-bar.after b{width:27%;display:flex;align-items:center;justify-content:center;color:#184a76;font-size:9pt}#dm-restaurant .restaurant-note{font-size:8.5pt;line-height:1.5;margin:2mm 0 0}html[data-dm-workplace="restaurant"] #dm-restaurant-button{background:#20394b!important;color:#fff!important;border-color:#20394b!important}#dm-factory,#dm-office{display:none!important}html[data-dm-workplace] main[id^="dm-"],html[data-dm-workplace] .dm-document{display:none!important}html[data-dm-workplace="factory"] #dm-factory,html[data-dm-workplace="office"] #dm-office{display:block!important}.dm-workplace-button,html[data-dm-workplace] .dm-existing-industry-button,html[data-dm-workplace] #dm-dental-button{background:var(--dm-tab-inactive-bg,#fff)!important;color:var(--dm-tab-inactive-fg,#20394b)!important;border-color:var(--dm-tab-inactive-border,#cbd5df)!important;box-shadow:var(--dm-tab-inactive-shadow,none)!important}html #dm-factory-button,html #dm-office-button{background:#fff!important;color:#20394b!important;border-color:#aab6c1!important;box-shadow:none!important}html[data-dm-workplace="factory"] #dm-factory-button,html[data-dm-workplace="office"] #dm-office-button{background:#20394b!important;color:#fff!important;border-color:#20394b!important;box-shadow:none!important}#dm-factory .sheet,#dm-office .sheet{break-inside:avoid}#dm-factory .workplace-packed-page .content,#dm-office .workplace-packed-page .content{flex:0 0 auto!important;min-height:0!important}#dm-factory .workplace-packed-page footer,#dm-office .workplace-packed-page footer{flex-shrink:0!important;margin-top:auto}#dm-factory .workplace-application-page .dm-application-gap,#dm-office .workplace-application-page .dm-application-gap{display:none!important;height:0!important;min-height:0!important}#dm-factory .workplace-packed-page:not(.workplace-application-page) .content>p,#dm-office .workplace-packed-page:not(.workplace-application-page) .content>p{margin-bottom:3mm!important}</style></head>').replace('</body>', '<script>('+workplaceUi.toString()+')();</script></body>');
+      cached = cached.replace('</head>', '<style id="dm-workplace-viewer">#dm-restaurant{display:none!important}html[data-dm-workplace="restaurant"] #dm-restaurant{display:block!important}#dm-restaurant .sheet{break-inside:avoid}#dm-restaurant .workplace-packed-page .content{flex:0 0 auto!important;min-height:0!important}#dm-restaurant .workplace-packed-page footer{flex-shrink:0!important;margin-top:auto}#dm-restaurant .workplace-application-page .dm-application-gap{display:none!important;height:0!important;min-height:0!important}#dm-restaurant .workplace-packed-page:not(.workplace-application-page) .content>p{margin-bottom:3mm!important}#dm-restaurant .restaurant-photo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5mm;align-items:start;margin:3mm 0;break-inside:avoid}#dm-restaurant .restaurant-photo.reverse{grid-template-columns:repeat(2,minmax(0,1fr))}#dm-restaurant .restaurant-photo.reverse figure{grid-column:2;grid-row:1}#dm-restaurant .restaurant-photo.reverse>div{grid-column:1;grid-row:1}#dm-restaurant .restaurant-photo figure{margin:0}#dm-restaurant .restaurant-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}#dm-restaurant .restaurant-rotated{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden}#dm-restaurant .restaurant-rotated img{position:absolute;width:75%;height:133.3333%;left:12.5%;top:-16.6667%;aspect-ratio:auto;object-fit:contain;transform:rotate(90deg)}#dm-restaurant .restaurant-photo h3{font-size:var(--restaurant-photo-copy-size,inherit)!important;line-height:var(--restaurant-photo-copy-line,1.55)!important;margin:0 0 2mm;padding-bottom:1.5mm;border-bottom:1px solid var(--line,#aab6c1);color:var(--navy)}#dm-restaurant .restaurant-photo p{font-size:var(--restaurant-photo-copy-size,inherit)!important;line-height:var(--restaurant-photo-copy-line,1.55)!important;margin:0}#dm-restaurant .restaurant-energy{border:1px solid var(--line);padding:4mm 6mm;margin:4mm 0;break-inside:avoid}#dm-restaurant .restaurant-energy h3,#dm-restaurant .restaurant-energy-label,#dm-restaurant .restaurant-energy-big{text-align:center;color:var(--navy)}#dm-restaurant .restaurant-energy h3{font-size:13pt;margin:0 0 2mm}#dm-restaurant .restaurant-energy-label{font-size:11pt}#dm-restaurant .restaurant-energy-big{font-size:36pt;line-height:1.2;font-weight:700;margin:1mm 0 3mm}#dm-restaurant .restaurant-bar-label{display:flex;justify-content:space-between;font-size:10pt;margin:2mm 0 1mm}#dm-restaurant .restaurant-bar{height:7mm;border-radius:1mm;overflow:hidden}#dm-restaurant .restaurant-bar.before{background:#a0adba}#dm-restaurant .restaurant-bar.after{display:flex;background:#e4edf5}#dm-restaurant .restaurant-bar.after span{width:73%;background:#2068a2}#dm-restaurant .restaurant-bar.after b{width:27%;display:flex;align-items:center;justify-content:center;color:#184a76;font-size:9pt}#dm-restaurant .restaurant-note{font-size:8.5pt;line-height:1.5;margin:2mm 0 0}html[data-dm-workplace="restaurant"] #dm-restaurant-button{background:#20394b!important;color:#fff!important;border-color:#20394b!important}#dm-factory,#dm-office{display:none!important}html[data-dm-workplace] main[id^="dm-"],html[data-dm-workplace] .dm-document{display:none!important}html[data-dm-workplace="factory"] #dm-factory,html[data-dm-workplace="office"] #dm-office{display:block!important}.dm-workplace-button,html[data-dm-workplace] .dm-existing-industry-button,html[data-dm-workplace] #dm-dental-button{background:var(--dm-tab-inactive-bg,#fff)!important;color:var(--dm-tab-inactive-fg,#20394b)!important;border-color:var(--dm-tab-inactive-border,#cbd5df)!important;box-shadow:var(--dm-tab-inactive-shadow,none)!important}html #dm-factory-button,html #dm-office-button{background:#fff!important;color:#20394b!important;border-color:#aab6c1!important;box-shadow:none!important}html[data-dm-workplace="factory"] #dm-factory-button,html[data-dm-workplace="office"] #dm-office-button{background:#20394b!important;color:#fff!important;border-color:#20394b!important;box-shadow:none!important}#dm-factory .sheet,#dm-office .sheet{break-inside:avoid}#dm-factory .workplace-packed-page .content,#dm-office .workplace-packed-page .content{flex:0 0 auto!important;min-height:0!important}#dm-factory .workplace-packed-page footer,#dm-office .workplace-packed-page footer{flex-shrink:0!important;margin-top:auto}#dm-factory .workplace-application-page .dm-application-gap,#dm-office .workplace-application-page .dm-application-gap{display:none!important;height:0!important;min-height:0!important}#dm-factory .workplace-packed-page:not(.workplace-application-page) .content>p,#dm-office .workplace-packed-page:not(.workplace-application-page) .content>p{margin-bottom:3mm!important}</style></head>').replace('</body>', '<script>('+workplaceUi.toString()+')();</script></body>');
       // Repage only the hotel DM; keep the original image and text styles.
       const hotelPaginationUi = function hotelPagination(){
   function init(){
