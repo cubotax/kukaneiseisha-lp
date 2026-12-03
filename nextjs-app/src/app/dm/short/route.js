@@ -1350,6 +1350,32 @@ export function GET() {
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 };
       cached = cached.replace('</head>', "<style id=\"dm-fit-contact-blank-line\">.sheet.dm-last-page.dm-contact-blank-line .dm-application-intro{padding-bottom:var(--dm-contact-blank-height,6mm)!important}</style></head>").replace('</body>', '<script>('+contactGapUi.toString()+')();</script></body>');
+      // Normalize only the direct-construction clause in rendered DM text, even across inline markup.
+      const directServiceWordingUi = function normalizeDirectServiceWording(){
+        const pattern=/(?:私たちは|私どもは|当社では|空間衛生社では)[\s、，,]*下請け業者を介さず[\s、，,]*自社で[\s、，,]*(?:直接[\s]*)?施工するため[\s、，,]*/g;
+        const replacement='空間衛生社では、下請け業者を介さず自社で施工するため、';
+        function normalize(){
+          for(const p of document.querySelectorAll('main[id^="dm-"] p, .dm-document p')){
+            const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
+            const nodes=[];let n,offset=0;
+            while(n=walker.nextNode()){nodes.push({node:n,start:offset,end:offset+n.length});offset+=n.length;}
+            const text=nodes.map(x=>x.node.nodeValue).join('');
+            const matches=Array.from(text.matchAll(pattern)).reverse();
+            for(const m of matches){
+              if(m[0]===replacement)continue;
+              const start=m.index,end=start+m[0].length;
+              const affected=nodes.filter(x=>x.start<end&&x.end>start);
+              for(let i=affected.length-1;i>=0;i--){
+                const x=affected[i],a=Math.max(0,start-x.start),b=Math.min(x.end-x.start,end-x.start);
+                x.node.replaceData(a,b-a,i===0?replacement:'');
+              }
+            }
+          }
+        }
+        if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',normalize);else normalize();
+        window.addEventListener('beforeprint',normalize);
+      };
+      cached = cached.replace('</body>', '<script>('+directServiceWordingUi.toString()+')();</script></body>');
     }
     return new Response(cached, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
   } catch {
