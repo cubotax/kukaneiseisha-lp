@@ -988,6 +988,20 @@ export function GET() {
                 water.innerHTML='<h2 class="section">突然の水漏れ。その原因はエアコン内部の汚れかもしれません。</h2><p>冷房や除湿運転で発生する結露水は、ドレンパンで受け止められ、ドレンホースを通って排出されます。</p><p>しかし、ドレンパンにゴミやヘドロ状の汚れが蓄積し、排水経路が詰まると、エアコンから水があふれ出すおそれがあります。</p><p>営業中に客席や厨房で水漏れが起きれば、お客様へのご迷惑だけでなく、営業にも支障をきたしかねません。</p><p><strong><span class="body-emphasis">衛生管理だけでなく、突発的な設備トラブルを予防するためにも、エアコン内部の定期的な点検が大切です。</span></strong></p>';
                 equipment.parentElement.append(water.content);
               }
+              // Omit the multi-unit experience and scheduling section in the restaurant edition only.
+              const experienceBlocks=Array.from(dm.querySelectorAll('.sheet .content')).flatMap(body=>Array.from(body.children));
+              const experienceIndex=experienceBlocks.indexOf(experience);
+              if(experienceIndex>=0){
+                const end=experienceBlocks.findIndex((el,i)=>i>experienceIndex&&el.matches('h2,h3,h4'));
+                if(end>experienceIndex){
+                  const affected=new Set();
+                  experienceBlocks.slice(experienceIndex,end).forEach(el=>{const page=el.closest('.sheet');if(page)affected.add(page);el.remove();});
+                  for(const page of affected){
+                    const body=page.querySelector('.content');
+                    if(page!==first&&body&&!body.textContent.trim()&&!body.querySelector('img,svg,canvas,video'))page.remove();
+                  }
+                }
+              }
               const restaurantPairs=[
                 ['すでに定期的なエアコン洗浄を実施されている企業様へ','すでに定期的なエアコン洗浄を実施されている店舗様へ'],
                 ['企業様','店舗様'],['「当社では定期的に洗浄しているから大丈夫」','「当店では定期的に洗浄しているから大丈夫」'],
