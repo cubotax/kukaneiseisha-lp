@@ -1002,6 +1002,20 @@ export function GET() {
                   }
                 }
               }
+              // Omit the complete optional hygiene treatment section in the restaurant edition only.
+              const treatmentBlocks=Array.from(dm.querySelectorAll('.sheet .content')).flatMap(body=>Array.from(body.children));
+              const treatmentIndex=treatmentBlocks.findIndex(el=>el.matches('h2,h3')&&['目に見える汚れだけでなく、ウイルスやカビへの対策も。','汚れの状態に合わせた追加の衛生対策も。'].includes(norm(el.textContent)));
+              if(treatmentIndex>=0){
+                const treatmentEnd=treatmentBlocks.findIndex((el,i)=>i>treatmentIndex&&el.matches('h2,h3.section')&&!/^[①②③]/.test(norm(el.textContent)));
+                if(treatmentEnd>treatmentIndex){
+                  const affected=new Set();
+                  treatmentBlocks.slice(treatmentIndex,treatmentEnd).forEach(el=>{const page=el.closest('.sheet');if(page)affected.add(page);el.remove();});
+                  for(const page of affected){
+                    const body=page.querySelector('.content');
+                    if(page!==first&&body&&!body.textContent.trim()&&!body.querySelector('img,svg,canvas,video'))page.remove();
+                  }
+                }
+              }
               const restaurantPairs=[
                 ['すでに定期的なエアコン洗浄を実施されている企業様へ','すでに定期的なエアコン洗浄を実施されている店舗様へ'],
                 ['企業様','店舗様'],['「当社では定期的に洗浄しているから大丈夫」','「当店では定期的に洗浄しているから大丈夫」'],
