@@ -947,11 +947,36 @@ export function GET() {
               }
               const photoSheet=dm.querySelector('.sheet.photo-explanation-sheet')||dm.querySelectorAll('.sheet')[1];
               const photoContent=photoSheet?.querySelector('.content');
-              const photoMarkup="<h2 class=\"section\">とある厨房のエアコン内部で目にした汚れとは？</h2><p>以下は、私たちが実際にある厨房で撮影したエアコン内部の写真です。</p><p>油汚れだけでなく、ホコリやカビ状の汚れ、ヘドロ状の汚れなどが大量に蓄積し、非常に不衛生な状態となっていました。</p><section class=\"restaurant-photo\"><figure><div class=\"restaurant-rotated\"><img width=\"637\" height=\"850\" alt=\"厨房のドレンパンのヘドロ状の汚れ\" src=\"/dm/short-assets/restaurant-drain-pan-20261203.jpg\"></div></figure><div><h3>ドレンパン（結露水の受け皿）</h3><p>エアコン内部で発生した結露水を受け止める部品です。写真のように大量のヘドロ状の汚れが蓄積し、排水経路が詰まると、水があふれ出して水漏れにつながるおそれがあります。</p></div></section><section class=\"restaurant-photo reverse\"><figure><img alt=\"送風ファンの汚れ（別の施工現場）\" src=\"/dm/short-assets/dm-fan-20261127.jpg\"><figcaption style=\"font-size:8pt;text-align:center\">別の施工現場で撮影</figcaption></figure><div><h3>送風ファン</h3><p>室内に空気を送り出すための部品です。油分やホコリ、カビなどの汚れが付着すると、嫌なニオイや送風能力の低下につながることがあります。</p></div></section><section class=\"restaurant-photo\"><figure><div class=\"restaurant-rotated\"><img width=\"637\" height=\"850\" alt=\"厨房のアルミフィンの複合汚れ\" src=\"/dm/short-assets/restaurant-fin-20261203.jpg\"></div></figure><div><h3>アルミフィン（熱交換器）</h3><p>熱交換器には、油汚れやホコリ、カビ状の汚れ、ヘドロ状の汚れが幾重にも付着し、非常に不衛生な状態となっていました。本来、室内の空気を冷やしたり暖めたりするための部品ですが、これほど汚れが蓄積すると、衛生面だけでなく、冷暖房効率にも影響を及ぼします。</p></div></section>";
+              const photoMarkup="<h2 class=\"section\">とある厨房のエアコン内部で目にした汚れとは？</h2><p>以下は、私たちが実際にある厨房で撮影したエアコン内部の写真です。</p><p>油汚れだけでなく、ホコリやカビ状の汚れ、ヘドロ状の汚れなどが大量に蓄積し、非常に不衛生な状態となっていました。</p><section class=\"restaurant-photo\"><figure><div class=\"restaurant-rotated\"><img width=\"637\" height=\"850\" alt=\"厨房のドレンパンのヘドロ状の汚れ\" src=\"/dm/short-assets/restaurant-drain-pan-20261203.jpg\"></div></figure><div><h3>ドレンパン（結露水の受け皿）</h3><p>エアコン内部で発生した結露水を受け止める部品です。写真のように大量のヘドロ状の汚れが蓄積し、排水経路が詰まると、水があふれ出して水漏れにつながるおそれがあります。</p></div></section><section class=\"restaurant-photo reverse\"><figure><div class=\"restaurant-rotated\"><img width=\"637\" height=\"850\" alt=\"厨房のアルミフィンの複合汚れ\" src=\"/dm/short-assets/restaurant-fin-20261203.jpg\"></div></figure><div><h3>アルミフィン（熱交換器）</h3><p>熱交換器には、油汚れやホコリ、カビ状の汚れ、ヘドロ状の汚れが幾重にも付着し、非常に不衛生な状態となっていました。本来、室内の空気を冷やしたり暖めたりするための部品ですが、これほど汚れが蓄積すると、衛生面だけでなく、冷暖房効率にも影響を及ぼします。</p></div></section>";
               if(photoContent&&photoSheet!==first&&photoSheet!==health.closest('.sheet'))photoContent.innerHTML=photoMarkup;
               else {
                 const extra=health.closest('.sheet').cloneNode(false),body=health.parentElement.cloneNode(false);
                 body.innerHTML=photoMarkup;extra.append(body,health.closest('.sheet').querySelector('footer').cloneNode(true));health.closest('.sheet').before(extra);
+              }
+              // The kitchen photographs and the hotel's three explanatory photographs are distinct sections.
+              const hotelPhotoSource=document.getElementById('dm-hotel');
+              const hotelRows=hotelPhotoSource?Array.from(hotelPhotoSource.querySelectorAll('.item')):[];
+              const findHotelRow=name=>hotelRows.find(row=>Array.from(row.querySelectorAll('img')).some(img=>(img.alt||'').includes(name))||Array.from(row.querySelectorAll('h2,h3,h4')).some(h=>h.textContent.includes(name)));
+              const hotelDrain=findHotelRow('ドレンパン'),hotelFan=findHotelRow('送風ファン'),hotelFin=findHotelRow('アルミフィン');
+              if(hotelDrain&&hotelFan&&hotelFin){
+                const referencePage=hotelDrain.closest('.sheet'),referenceBody=referencePage?.querySelector('.content'),referenceFooter=referencePage?.querySelector('footer');
+                if(referencePage&&referenceBody&&referenceFooter){
+                  const makePhotoPage=items=>{
+                    const p=referencePage.cloneNode(false),body=referenceBody.cloneNode(false);
+                    p.removeAttribute('id');body.removeAttribute('id');
+                    p.classList.add('photo-explanation-sheet');
+                    p.append(body,referenceFooter.cloneNode(true));
+                    for(const item of items)body.append(item);
+                    health.closest('.sheet').before(p);
+                    return body;
+                  };
+                  const title=document.createElement('h2');title.className='section';title.textContent='エアコン内部にはどのような汚れが蓄積するのでしょうか？';
+                  const note=document.createElement('p');note.textContent='以下は、別の施工現場で撮影した写真です。エアコン内部の主な部品と、そこに蓄積する汚れについてご紹介します。';
+                  const drain=hotelDrain.cloneNode(true),fan=hotelFan.cloneNode(true),fin=hotelFin.cloneNode(true);
+                  drain.classList.remove('reverse');fan.classList.add('reverse');
+                  makePhotoPage([title,note,drain,fan]);
+                  makePhotoPage([fin]);
+                }
               }
               const data=document.createElement('div');data.className='restaurant-energy';
               data.innerHTML='<h3>エアコン洗浄による電気代削減効果（試算）</h3><div class="restaurant-energy-label">年間の電気代削減額（試算）</div><div class="restaurant-energy-big">81,000円</div><div class="restaurant-bar-label"><span>洗浄前</span><b>300,000円</b></div><div class="restaurant-bar before"></div><div class="restaurant-bar-label"><span>洗浄後（仮定）</span><b>219,000円</b></div><div class="restaurant-bar after"><span></span><b>27％削減</b></div><p class="restaurant-note">年間のエアコン電気代を30万円、削減率を27％と仮定した試算です。飲食店での実測値ではなく、実際の効果は機種・汚れの程度・使用環境などによって異なります。</p><p class="restaurant-note">出典：令和2年度 近畿経済産業局主催「中小企業向け省エネセミナー」講演資料「中小企業向け省エネ対策」p.39（大阪環境カウンセラー協会の診断事例）。</p>';
