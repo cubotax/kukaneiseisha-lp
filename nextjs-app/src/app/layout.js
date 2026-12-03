@@ -1,6 +1,19 @@
+import "@fontsource/caveat/600.css";
+import "@fontsource/caveat/700.css";
+
+import "@fontsource/montserrat/400.css";
+import "@fontsource/montserrat/500.css";
+import "@fontsource/montserrat/600.css";
+import "@fontsource/montserrat/700.css";
+import "@fontsource/montserrat/800.css";
+import "@fontsource/montserrat/800-italic.css";
+
+import "@fontsource/zen-kaku-gothic-new/400.css";
+import "@fontsource/zen-kaku-gothic-new/500.css";
+import "@fontsource/zen-kaku-gothic-new/700.css";
+import "@fontsource/zen-kaku-gothic-new/900.css";
+
 import "./globals.css";
-// Font families are loaded by the existing Google Fonts CSS import in globals.css.
-// Avoid next/font build-time downloads while preserving the same CSS variables.
 const fontVariables = {
   "--font-caveat": "'Caveat', cursive",
   "--font-montserrat": "'Montserrat', sans-serif",
