@@ -799,7 +799,7 @@ export function GET() {
             healthHeading:'エアコン内部の油汚れが、余計な電気代につながっていませんか？',
             health:[
               '飲食店では、快適な環境を維持するため、毎日のようにエアコンを使用されていることと思います。',
-              'しかし、エアコン内部のアルミフィンに油汚れやホコリが長期間にわたって蓄積すると、空気の通りが悪くなり、熱交換効率も低下します。',
+              'しかし、エアコン内部のアルミフィンに油汚れやホコリが蓄積すると、空気の通りが悪くなり、熱交換効率も低下します。',
               'その結果、室内を設定温度まで冷やしたり暖めたりするために、余計な電力を消費する原因となるのです。',
               '毎日使用する設備だからこそ、わずかな効率の低下でも、長期的には電気代の負担につながります。'
             ],
@@ -980,7 +980,7 @@ export function GET() {
               if(document.fonts)document.fonts.ready.then(syncKitchenPhotoTypography);
               const data=document.createElement('div');data.className='restaurant-energy';
               data.innerHTML='<h3>エアコン洗浄による電気代削減効果（試算）</h3><div class="restaurant-energy-metrics"><div class="restaurant-energy-metric"><div class="restaurant-energy-label">年間削減額</div><div class="restaurant-energy-big">81,000<span class="restaurant-energy-unit">円</span></div></div><div class="restaurant-energy-metric"><div class="restaurant-energy-label">電気代削減率</div><div class="restaurant-energy-big"><span class="restaurant-energy-unit">約</span>27<span class="restaurant-energy-unit">%</span></div></div></div><div class="restaurant-bar-label"><span>洗浄前の電気代</span><b>300,000円</b></div><div class="restaurant-bar before"></div><div class="restaurant-bar-label"><span>洗浄後の電気代</span><b>219,000円</b></div><div class="restaurant-bar after"><span></span><b>27％削減</b></div><p class="restaurant-note">年間のエアコン電気代を30万円、削減率を27％と仮定した試算です。飲食店での実測値ではなく、実際の効果は機種・汚れの程度・使用環境などによって異なります。</p><p class="restaurant-note">出典：令和2年度 近畿経済産業局主催「中小企業向け省エネセミナー」講演資料「中小企業向け省エネ対策」p.39（大阪環境カウンセラー協会の診断事例）。</p>';
-              const sourceP=document.createElement('p');sourceP.textContent='近畿経済産業局主催の令和2年度「中小企業向け省エネセミナー」資料の39ページには、事務所のエアコン室内機の熱交換器を洗浄し、冷暖房に使うエネルギーを約27％削減した事例が紹介されています。';health.parentElement.append(sourceP,data);
+              const sourceP=document.createElement('p');sourceP.textContent='近畿経済産業局の省エネセミナーでは、事務所のエアコンの熱交換器を洗浄し、冷暖房に使うエネルギーを約27％削減した事例が紹介されています。';health.parentElement.append(sourceP,data);
               const nextP=document.createElement('p');nextP.textContent='内部洗浄は、エアコンをきれいにするだけでなく、日々の営業にかかる電気代を見直す機会にもなります。';health.parentElement.append(nextP);
               const equipment=Array.from(dm.querySelectorAll('h2,h3')).find(el=>norm(el.textContent)===norm(s.equipmentHeading));
               if(equipment){
